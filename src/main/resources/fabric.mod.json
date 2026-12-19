@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "pvpeffects",
+  "version": "${version}",
+  "name": "PvP Kill & Eat Effects",
+  "description": "Custom visual and sound effects on kills and eating for Minecraft 26.1.2.",
+  "authors": ["PvP"],
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.pvp.killeffects.KillEffectsMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": "~26.1.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
