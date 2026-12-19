@@ -46,66 +46,7 @@ public class KillEffectsMod implements ClientModInitializer {
             }
             return InteractionResult.PASS;
         });
-
-        ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (client.level == null || client.player == null) return;
-            if (CONFIG.killEnabled) {
-                long now = System.currentTimeMillis();
-                Iterator<Map.Entry<Integer, Long>> it = RECENT_TARGETS.entrySet().iterator();
-                while (it.hasNext()) {
-                    Map.Entry<Integer, Long> entry = it.next();
-                    if (now - entry.getValue() > 5000) {
-                        it.remove();
-                        continue;
-                    }
-                    Entity entity = client.level.getEntity(entry.getKey());
-                    if (entity instanceof LivingEntity living && (living.isDeadOrDying() || living.getHealth() <= 0)) {
-                        spawnKillEffect(client, client.level, living);
-                        it.remove();
-                    }
-                }
-            }
-            LocalPlayer player = client.player;
-            if (CONFIG.eatEnabled) {
-                ItemStack activeItem = player.getUseItem();
-                boolean isEatingNow = player.isUsingItem() && activeItem.has(DataComponents.FOOD);
-                if (isEatingNow) {
-                    wasEating = true;
-                    lastUseRemaining = player.getUseItemRemainingTicks();
-                } else if (wasEating) {
-                    if (lastUseRemaining <= 2) {
-                        spawnEatEffect(client, client.level, player);
-                    }
-                    wasEating = false;
-                    lastUseRemaining = 0;
-                }
-            }
-        });
-
-        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
-            dispatcher.register(ClientCommandManager.literal("killeffect")
-                .then(ClientCommandManager.literal("toggle").executes(ctx -> {
-                    CONFIG.killEnabled = !CONFIG.killEnabled;
-                    CONFIG.save();
-                    ctx.getSource().sendFeedback(Component.literal("§d[KillEffects] §fКіли: " + (CONFIG.killEnabled ? "§aУвімкнено" : "§cВимкнено")));
-                    return 1;
-                }))
-                .then(ClientCommandManager.literal("mode")
-                    .then(ClientCommandManager.argument("type", StringArgumentType.word()).executes(ctx -> {
-                        String type = StringArgumentType.getString(ctx, "type").toLowerCase();
-                        if (type.equals("lightning") || type.equals("blood") || type.equals("explosion") || type.equals("soul")) {
-                            CONFIG.killMode = type;
-                            CONFIG.save();
-                            ctx.getSource().sendFeedback(Component.literal("§d[KillEffects] §fРежим кілу: §b" + type));
-                        } else {
-                            ctx.getSource().sendFeedback(Component.literal("§cДоступні: lightning, blood, explosion, soul"));
-                        }
-                        return 1;
-                    })))
-                .then(ClientCommandManager.literal("playersonly").executes(ctx -> {
-                    CONFIG.playersOnly = !CONFIG.playersOnly;
-                    CONFIG.save();
-                                dispatcher.register(ClientCommandManager.literal("eateffect")
+            dispatcher.register(ClientCommandManager.literal("eateffect")
                 .then(ClientCommandManager.literal("toggle").executes(ctx -> {
                     CONFIG.eatEnabled = !CONFIG.eatEnabled;
                     CONFIG.save();
@@ -196,14 +137,3 @@ public class KillEffectsMod implements ClientModInitializer {
         }
     }
 }
-
-                    ctx.getSource().sendFeedback(Component.literal("§d[KillEffects] §fТільки гравці: " + (CONFIG.playersOnly ? "§aТак" : "§cНі")));
-                    return 1;
-                }))
-                .then(ClientCommandManager.literal("sound").executes(ctx -> {
-                    CONFIG.killSound = !CONFIG.killSound;
-                    CONFIG.save();
-                    ctx.getSource().sendFeedback(Component.literal("§d[KillEffects] §fЗвук кілу: " + (CONFIG.killSound ? "§aУвімкнено" : "§cВимкнено")));
-                    return 1;
-                }))
-            );
