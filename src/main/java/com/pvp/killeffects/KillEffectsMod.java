@@ -15,12 +15,14 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -30,7 +32,9 @@ public class KillEffectsMod implements ClientModInitializer {
     public static KillEffectsConfig CONFIG;
     private static final Map<Integer, Long> TARGETS = new HashMap<>();
     private boolean wasEating = false;
-    private int lastTicks = 0;
+    private int lastCount = 0;
+    private InteractionHand eatHand = InteractionHand.MAIN_HAND;
+    private int eatTicks = 0;
 
     @Override
     public void onInitializeClient() {
@@ -60,13 +64,22 @@ public class KillEffectsMod implements ClientModInitializer {
             }
             LocalPlayer p = mc.player;
             if (CONFIG.eatEnabled) {
-                if (p.isUsingItem() && p.getUseItem().has(DataComponents.FOOD)) {
-                    wasEating = true;
-                    lastTicks = p.getUseItemRemainingTicks();
+                ItemStack active = p.getUseItem();
+                if (p.isUsingItem() && active.has(DataComponents.FOOD)) {
+                    if (!wasEating) {
+                        wasEating = true;
+                        eatHand = p.getUsedItemHand();
+                        lastCount = p.getItemInHand(eatHand).getCount();
+                        eatTicks = 0;
+                    }
+                    eatTicks++;
                 } else if (wasEating) {
-                    if (lastTicks <= 2) onEat(mc, mc.level, p);
+                    int nowCount = p.getItemInHand(eatHand).getCount();
+                    if (nowCount < lastCount || eatTicks >= 28) {
+                        onEat(mc, mc.level, p);
+                    }
                     wasEating = false;
-                    lastTicks = 0;
+                    eatTicks = 0;
                 }
             }
         });
@@ -88,19 +101,19 @@ public class KillEffectsMod implements ClientModInitializer {
         double x = t.getX(), y = t.getY(), z = t.getZ();
         switch (CONFIG.killMode) {
             case "lightning" -> { LightningBolt b = new LightningBolt(EntityType.LIGHTNING_BOLT, lvl); b.setPos(x, y, z); b.setVisualOnly(true); lvl.addEntity(b); if (CONFIG.killSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.LIGHTNING_BOLT_THUNDER, 1.2f, 0.5f)); }
-            case "blood" -> { var p = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState()); for (int i = 0; i < 45; i++) lvl.addParticle(p, x, y + 1, z, (Math.random() - 0.5) * 0.8, Math.random() * 1.5, (Math.random() - 0.5) * 0.8); if (CONFIG.killSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.STONE_BREAK, 0.8f, 1.0f)); }
-            case "explosion" -> { for (int i = 0; i < 40; i++) { double dx = (Math.random() - 0.5) * 1.2, dy = Math.random() * 1.2, dz = (Math.random() - 0.5) * 1.2; lvl.addParticle(ParticleTypes.TOTEM_OF_UNDYING, x, y + 1, z, dx, dy, dz); if (i % 4 == 0) lvl.addParticle(ParticleTypes.HEART, x, y + 1.2, z, dx * 0.5, dy * 0.5, dz * 0.5); } if (CONFIG.killSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.FIREWORK_ROCKET_BLAST, 1.1f, 0.9f)); }
-            case "soul" -> { for (int i = 0; i < 30; i++) { double dx = (Math.random() - 0.5) * 0.6, dy = 0.05 + Math.random() * 0.15, dz = (Math.random() - 0.5) * 0.6; lvl.addParticle(ParticleTypes.SOUL, x, y + 0.5, z, dx, dy, dz); lvl.addParticle(ParticleTypes.SOUL_FIRE_FLAME, x, y + 0.5, z, dx * 1.2, dy * 1.5, dz * 1.2); } if (CONFIG.killSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.SOUL_SAND_BREAK, 1.2f, 1.0f)); }
+            case "blood" -> { var p = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState()); for (int i = 0; i < 45; i++) lvl.addAlwaysVisibleParticle(p, x, y + 1, z, (Math.random() - 0.5) * 0.8, Math.random() * 1.5, (Math.random() - 0.5) * 0.8); if (CONFIG.killSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.STONE_BREAK, 0.8f, 1.0f)); }
+            case "explosion" -> { for (int i = 0; i < 40; i++) { double dx = (Math.random() - 0.5) * 1.2, dy = Math.random() * 1.2, dz = (Math.random() - 0.5) * 1.2; lvl.addAlwaysVisibleParticle(ParticleTypes.TOTEM_OF_UNDYING, x, y + 1, z, dx, dy, dz); if (i % 4 == 0) lvl.addAlwaysVisibleParticle(ParticleTypes.HEART, x, y + 1.2, z, dx * 0.5, dy * 0.5, dz * 0.5); } if (CONFIG.killSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.FIREWORK_ROCKET_BLAST, 1.1f, 0.9f)); }
+            case "soul" -> { for (int i = 0; i < 30; i++) { double dx = (Math.random() - 0.5) * 0.6, dy = 0.05 + Math.random() * 0.15, dz = (Math.random() - 0.5) * 0.6; lvl.addAlwaysVisibleParticle(ParticleTypes.SOUL, x, y + 0.5, z, dx, dy, dz); lvl.addAlwaysVisibleParticle(ParticleTypes.SOUL_FIRE_FLAME, x, y + 0.5, z, dx * 1.2, dy * 1.5, dz * 1.2); } if (CONFIG.killSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.SOUL_SAND_BREAK, 1.2f, 1.0f)); }
         }
     }
 
     private void onEat(Minecraft mc, ClientLevel lvl, LocalPlayer p) {
         double x = p.getX(), y = p.getY() + 1.0, z = p.getZ();
         switch (CONFIG.eatMode) {
-            case "golden" -> { for (int i = 0; i < 25; i++) { double a = (Math.PI * 2 * i) / 25.0, dx = Math.cos(a) * 0.35, dz = Math.sin(a) * 0.35; lvl.addParticle(ParticleTypes.TOTEM_OF_UNDYING, x + dx, y, z + dz, dx * 0.4, 0.25, dz * 0.4); } if (CONFIG.eatSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.3f, 0.8f)); }
-            case "heart" -> { for (int i = 0; i < 12; i++) { double a = (Math.PI * 2 * i) / 12.0; lvl.addParticle(ParticleTypes.HEART, x + Math.cos(a) * 0.7, y + 0.3, z + Math.sin(a) * 0.7, 0, 0.08, 0); } if (CONFIG.eatSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.4f, 1.0f)); }
-            case "sparkle" -> { for (int i = 0; i < 30; i++) lvl.addParticle(ParticleTypes.ENCHANT, x, y + 0.5, z, (Math.random() - 0.5) * 1.2, (Math.random() - 0.5) * 1.2, (Math.random() - 0.5) * 1.2); if (CONFIG.eatSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BELL_BLOCK, 1.5f, 0.8f)); }
-            case "flame" -> { for (int i = 0; i < 20; i++) lvl.addParticle(ParticleTypes.FLAME, x, y - 0.2, z, (Math.random() - 0.5) * 0.6, Math.random() * 0.4, (Math.random() - 0.5) * 0.6); if (CONFIG.eatSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.FIRECHARGE_USE, 1.4f, 0.5f)); }
+            case "golden" -> { for (int i = 0; i < 25; i++) { double a = (Math.PI * 2 * i) / 25.0, dx = Math.cos(a) * 0.35, dz = Math.sin(a) * 0.35; lvl.addAlwaysVisibleParticle(ParticleTypes.TOTEM_OF_UNDYING, x + dx, y, z + dz, dx * 0.4, 0.25, dz * 0.4); } if (CONFIG.eatSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.3f, 0.8f)); }
+            case "heart" -> { for (int i = 0; i < 12; i++) { double a = (Math.PI * 2 * i) / 12.0; lvl.addAlwaysVisibleParticle(ParticleTypes.HEART, x + Math.cos(a) * 0.7, y + 0.3, z + Math.sin(a) * 0.7, 0, 0.08, 0); } if (CONFIG.eatSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.4f, 1.0f)); }
+            case "sparkle" -> { for (int i = 0; i < 30; i++) lvl.addAlwaysVisibleParticle(ParticleTypes.ENCHANT, x, y + 0.5, z, (Math.random() - 0.5) * 1.2, (Math.random() - 0.5) * 1.2, (Math.random() - 0.5) * 1.2); if (CONFIG.eatSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BELL_BLOCK, 1.5f, 0.8f)); }
+            case "flame" -> { for (int i = 0; i < 20; i++) lvl.addAlwaysVisibleParticle(ParticleTypes.FLAME, x, y - 0.2, z, (Math.random() - 0.5) * 0.6, Math.random() * 0.4, (Math.random() - 0.5) * 0.6); if (CONFIG.eatSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.FIRECHARGE_USE, 1.4f, 0.5f)); }
         }
     }
 }
