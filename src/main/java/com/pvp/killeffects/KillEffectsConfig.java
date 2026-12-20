@@ -22,6 +22,10 @@ public class KillEffectsConfig {
     public String eatMode = "golden";
     public boolean eatSound = true;
 
+    public boolean popEnabled = true;
+    public String popMode = "phoenix";
+    public boolean popSound = true;
+
     public static KillEffectsConfig load() {
         if (FILE.exists()) {
             try (FileReader reader = new FileReader(FILE)) {
