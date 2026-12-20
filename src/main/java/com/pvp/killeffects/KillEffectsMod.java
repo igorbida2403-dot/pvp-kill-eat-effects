@@ -109,27 +109,68 @@ public class KillEffectsMod implements ClientModInitializer {
                 .then(ClientCommands.literal("random").executes(c -> { CONFIG.killMode = "random"; CONFIG.save(); c.getSource().sendFeedback(Component.literal("§d[Kill Mode] §brandom")); return 1; }))
                 .then(ClientCommands.literal("mode").then(ClientCommands.argument("m", StringArgumentType.word())
                     .suggests((c, b) -> { KILL_MODES.forEach(b::suggest); return b.buildFuture(); })
-                    .executes(c -> { CONFIG.killMode = StringArgumentType.getString(c, "m").toLowerCase(); CONFIG.save(); c.getSource().sendFeedback(Component.literal("§d[Kill Mode] §f" + CONFIG.killMode)); return 1; }))));
+                    .executes(c -> { CONFIG.killMode = buildMode(StringArgumentType.getString(c, "m"), null, KILL_MODES); CONFIG.save(); c.getSource().sendFeedback(Component.literal("§d[Kill Mode] §f" + CONFIG.killMode)); return 1; })
+                    .then(ClientCommands.argument("list", StringArgumentType.greedyString())
+                        .suggests((c, b) -> suggestList(b, KILL_MODES))
+                        .executes(c -> { CONFIG.killMode = buildMode(StringArgumentType.getString(c, "m"), StringArgumentType.getString(c, "list"), KILL_MODES); CONFIG.save(); c.getSource().sendFeedback(Component.literal("§d[Kill Mode] §f" + CONFIG.killMode)); return 1; })))));
             d.register(ClientCommands.literal("eateffect")
                 .then(ClientCommands.literal("toggle").executes(c -> { CONFIG.eatEnabled = !CONFIG.eatEnabled; CONFIG.save(); c.getSource().sendFeedback(Component.literal("§6[Eat] §f" + CONFIG.eatEnabled)); return 1; }))
                 .then(ClientCommands.literal("sound").executes(c -> { CONFIG.eatSound = !CONFIG.eatSound; CONFIG.save(); c.getSource().sendFeedback(Component.literal("§6[Eat Sound] §f" + CONFIG.eatSound)); return 1; }))
                 .then(ClientCommands.literal("random").executes(c -> { CONFIG.eatMode = "random"; CONFIG.save(); c.getSource().sendFeedback(Component.literal("§6[Eat Mode] §brandom")); return 1; }))
                 .then(ClientCommands.literal("mode").then(ClientCommands.argument("m", StringArgumentType.word())
                     .suggests((c, b) -> { EAT_MODES.forEach(b::suggest); return b.buildFuture(); })
-                    .executes(c -> { CONFIG.eatMode = StringArgumentType.getString(c, "m").toLowerCase(); CONFIG.save(); c.getSource().sendFeedback(Component.literal("§6[Eat Mode] §f" + CONFIG.eatMode)); return 1; }))));
+                    .executes(c -> { CONFIG.eatMode = buildMode(StringArgumentType.getString(c, "m"), null, EAT_MODES); CONFIG.save(); c.getSource().sendFeedback(Component.literal("§6[Eat Mode] §f" + CONFIG.eatMode)); return 1; })
+                    .then(ClientCommands.argument("list", StringArgumentType.greedyString())
+                        .suggests((c, b) -> suggestList(b, EAT_MODES))
+                        .executes(c -> { CONFIG.eatMode = buildMode(StringArgumentType.getString(c, "m"), StringArgumentType.getString(c, "list"), EAT_MODES); CONFIG.save(); c.getSource().sendFeedback(Component.literal("§6[Eat Mode] §f" + CONFIG.eatMode)); return 1; })))));
             d.register(ClientCommands.literal("popeffect")
                 .then(ClientCommands.literal("toggle").executes(c -> { CONFIG.popEnabled = !CONFIG.popEnabled; CONFIG.save(); c.getSource().sendFeedback(Component.literal("§e[Pop] §f" + CONFIG.popEnabled)); return 1; }))
                 .then(ClientCommands.literal("sound").executes(c -> { CONFIG.popSound = !CONFIG.popSound; CONFIG.save(); c.getSource().sendFeedback(Component.literal("§e[Pop Sound] §f" + CONFIG.popSound)); return 1; }))
                 .then(ClientCommands.literal("random").executes(c -> { CONFIG.popMode = "random"; CONFIG.save(); c.getSource().sendFeedback(Component.literal("§e[Pop Mode] §brandom")); return 1; }))
                 .then(ClientCommands.literal("mode").then(ClientCommands.argument("m", StringArgumentType.word())
                     .suggests((c, b) -> { POP_MODES.forEach(b::suggest); return b.buildFuture(); })
-                    .executes(c -> { CONFIG.popMode = StringArgumentType.getString(c, "m").toLowerCase(); CONFIG.save(); c.getSource().sendFeedback(Component.literal("§e[Pop Mode] §f" + CONFIG.popMode)); return 1; }))));
+                    .executes(c -> { CONFIG.popMode = buildMode(StringArgumentType.getString(c, "m"), null, POP_MODES); CONFIG.save(); c.getSource().sendFeedback(Component.literal("§e[Pop Mode] §f" + CONFIG.popMode)); return 1; })
+                    .then(ClientCommands.argument("list", StringArgumentType.greedyString())
+                        .suggests((c, b) -> suggestList(b, POP_MODES))
+                        .executes(c -> { CONFIG.popMode = buildMode(StringArgumentType.getString(c, "m"), StringArgumentType.getString(c, "list"), POP_MODES); CONFIG.save(); c.getSource().sendFeedback(Component.literal("§e[Pop Mode] §f" + CONFIG.popMode)); return 1; })))));
         });
+    }
+
+    private static String buildMode(String m, String list, List<String> all) {
+        m = m.toLowerCase();
+        if (!m.equals("random") || list == null) return m;
+        List<String> ok = new java.util.ArrayList<>();
+        for (String s : list.toLowerCase().split("[\\s,]+")) {
+            if (!s.isEmpty() && !s.equals("random") && all.contains(s) && !ok.contains(s)) ok.add(s);
+        }
+        return ok.isEmpty() ? "random" : "random:" + String.join(",", ok);
+    }
+
+    private static String pick(String cfg, List<String> all) {
+        if (!cfg.startsWith("random")) return cfg;
+        if (cfg.startsWith("random:")) {
+            List<String> ok = new java.util.ArrayList<>();
+            for (String s : cfg.substring(7).split(",")) {
+                if (all.contains(s) && !s.equals("random")) ok.add(s);
+            }
+            if (!ok.isEmpty()) return ok.get((int) (Math.random() * ok.size()));
+        }
+        return all.get(1 + (int) (Math.random() * (all.size() - 1)));
+    }
+
+    private static java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggestList(com.mojang.brigadier.suggestion.SuggestionsBuilder b, List<String> all) {
+        String rem = b.getRemaining();
+        int idx = rem.lastIndexOf(' ');
+        var nb = b.createOffset(b.getStart() + idx + 1);
+        for (String s : all) {
+            if (!s.equals("random")) nb.suggest(s);
+        }
+        return nb.buildFuture();
     }
 
     private void onKill(Minecraft mc, ClientLevel lvl, LivingEntity t) {
         double x = t.getX(), y = t.getY(), z = t.getZ();
-        String mode = CONFIG.killMode.equals("random") ? KILL_MODES.get(1 + (int)(Math.random() * (KILL_MODES.size() - 1))) : CONFIG.killMode;
+        String mode = pick(CONFIG.killMode, KILL_MODES);
         switch (mode) {
             case "meteor" -> NewEffects.meteor(mc, lvl, x, y, z, CONFIG.killSound);
             case "nether" -> NewEffects.nether(mc, lvl, x, y, z, CONFIG.killSound);
@@ -151,7 +192,7 @@ public class KillEffectsMod implements ClientModInitializer {
 
     private void onPop(Minecraft mc, ClientLevel lvl, Player p) {
         double x = p.getX(), y = p.getY() + 1.0, z = p.getZ();
-        String mode = CONFIG.popMode.equals("random") ? POP_MODES.get(1 + (int)(Math.random() * (POP_MODES.size() - 1))) : CONFIG.popMode;
+        String mode = pick(CONFIG.popMode, POP_MODES);
         switch (mode) {
             case "crystal" -> NewEffects.crystal(mc, lvl, x, y, z, CONFIG.popSound);
             case "shield" -> NewEffects.shield(mc, lvl, x, y, z, CONFIG.popSound);
@@ -161,3 +202,26 @@ public class KillEffectsMod implements ClientModInitializer {
             case "winter" -> { for (int i = 0; i < 36; i++) { double a = (Math.PI * 2 * i) / 36.0; lvl.addAlwaysVisibleParticle(ParticleTypes.SNOWFLAKE, x, y + 0.5, z, Math.cos(a) * 0.55, 0.25, Math.sin(a) * 0.55); lvl.addAlwaysVisibleParticle(ParticleTypes.ELECTRIC_SPARK, x, y + 0.5, z, Math.cos(a) * 0.4, 0.35, Math.sin(a) * 0.4); } if (CONFIG.popSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_CLUSTER_BREAK, 1.4f, 0.9f)); }
             case "shockwave" -> { for (int i = 0; i < 40; i++) { double a = (Math.PI * 2 * i) / 40.0; lvl.addAlwaysVisibleParticle(ParticleTypes.END_ROD, x, y + 0.3, z, Math.cos(a) * 0.75, 0.08, Math.sin(a) * 0.75); lvl.addAlwaysVisibleParticle(ParticleTypes.TOTEM_OF_UNDYING, x, y + 0.8, z, Math.cos(a) * 0.5, 0.45, Math.sin(a) * 0.5); } if (CONFIG.popSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.FIREWORK_ROCKET_BLAST, 1.2f, 0.9f)); }
         }
+    }
+
+    private void onEat(Minecraft mc, ClientLevel lvl, LocalPlayer p) {
+        double x = p.getX(), y = p.getY() + 1.0, z = p.getZ();
+        String mode = pick(CONFIG.eatMode, EAT_MODES);
+        switch (mode) {
+            case "gold_rush" -> NewEffects.goldRush(mc, lvl, x, y, z, CONFIG.eatSound);
+            case "music" -> NewEffects.music(mc, lvl, x, y, z, CONFIG.eatSound);
+            case "golden" -> { for (int i = 0; i < 25; i++) { double a = (Math.PI * 2 * i) / 25.0, dx = Math.cos(a) * 0.35, dz = Math.sin(a) * 0.35; lvl.addAlwaysVisibleParticle(ParticleTypes.TOTEM_OF_UNDYING, x + dx, y, z + dz, dx * 0.4, 0.25, dz * 0.4); } if (CONFIG.eatSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.3f, 0.8f)); }
+            case "heart" -> { for (int i = 0; i < 12; i++) { double a = (Math.PI * 2 * i) / 12.0; lvl.addAlwaysVisibleParticle(ParticleTypes.HEART, x + Math.cos(a) * 0.7, y + 0.3, z + Math.sin(a) * 0.7, 0, 0.08, 0); } if (CONFIG.eatSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.4f, 1.0f)); }
+            case "sparkle" -> { for (int i = 0; i < 30; i++) lvl.addAlwaysVisibleParticle(ParticleTypes.ENCHANT, x, y + 0.5, z, (Math.random() - 0.5) * 1.2, (Math.random() - 0.5) * 1.2, (Math.random() - 0.5) * 1.2); if (CONFIG.eatSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BELL_BLOCK, 1.5f, 0.0f + 1.0f)); }
+            case "flame" -> { for (int i = 0; i < 20; i++) { double a = (Math.PI * 2 * i) / 20.0; lvl.addAlwaysVisibleParticle(ParticleTypes.FLAME, x + Math.cos(a) * 0.5, y, z + Math.sin(a) * 0.5, 0, 0.12, 0); } if (CONFIG.eatSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.FIRECHARGE_USE, 1.0f, 1.2f)); }
+            case "dragon" -> { for (int i = 0; i < 28; i++) { double a = (Math.PI * 2 * i) / 28.0; lvl.addAlwaysVisibleParticle(ParticleTypes.PORTAL, x + Math.cos(a) * 0.5, y + 0.3, z + Math.sin(a) * 0.5, Math.cos(a) * 0.3, 0.2, Math.sin(a) * 0.3); } if (CONFIG.eatSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ENDER_EYE_DEATH, 1.0f, 1.2f)); }
+            case "emerald" -> { for (int i = 0; i < 24; i++) { double a = (Math.PI * 2 * i) / 24.0; lvl.addAlwaysVisibleParticle(ParticleTypes.HAPPY_VILLAGER, x + Math.cos(a) * 0.6, y + 0.3, z + Math.sin(a) * 0.6, 0, 0.1, 0); } if (CONFIG.eatSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.2f, 1.3f)); }
+            case "frost" -> { for (int i = 0; i < 25; i++) { double a = (Math.PI * 2 * i) / 25.0; lvl.addAlwaysVisibleParticle(ParticleTypes.SNOWFLAKE, x + Math.cos(a) * 0.5, y + 0.5, z + Math.sin(a) * 0.5, Math.cos(a) * 0.1, 0.05, Math.sin(a) * 0.1); } if (CONFIG.eatSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_CLUSTER_BREAK, 1.2f, 1.2f)); }
+            case "gift" -> { var gift = new ItemParticleOption(ParticleTypes.ITEM, Items.RED_DYE); for (int i = 0; i < 24; i++) { lvl.addAlwaysVisibleParticle(gift, x, y + 0.5, z, (Math.random() - 0.5) * 0.6, 0.2 + Math.random() * 0.3, (Math.random() - 0.5) * 0.6); } if (CONFIG.eatSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BELL_BLOCK, 1.2f, 1.3f)); }
+            case "cookie" -> { var crumb = new ItemParticleOption(ParticleTypes.ITEM, Items.COOKIE); for (int i = 0; i < 20; i++) { lvl.addAlwaysVisibleParticle(crumb, x, y + 0.6, z, (Math.random() - 0.5) * 0.4, 0.1 + Math.random() * 0.2, (Math.random() - 0.5) * 0.4); } if (CONFIG.eatSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.0f, 1.4f)); }
+            case "galaxy" -> { for (int i = 0; i < 30; i++) { double a = (Math.PI * 2 * i) / 15.0; lvl.addAlwaysVisibleParticle(ParticleTypes.END_ROD, x + Math.cos(a) * 0.6, y + (i * 0.03), z + Math.sin(a) * 0.6, 0, 0.03, 0); if (i % 3 == 0) lvl.addAlwaysVisibleParticle(ParticleTypes.PORTAL, x, y + 0.5, z, Math.cos(a) * 0.4, 0.2, Math.sin(a) * 0.4); } if (CONFIG.eatSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BEACON_ACTIVATE, 1.0f, 1.5f)); }
+            case "neon" -> { for (int i = 0; i < 28; i++) { double a = (Math.PI * 2 * i) / 28.0; lvl.addAlwaysVisibleParticle(ParticleTypes.ELECTRIC_SPARK, x + Math.cos(a) * 0.6, y + 0.5, z + Math.sin(a) * 0.6, Math.cos(a) * 0.2, 0.1, Math.sin(a) * 0.2); } if (CONFIG.eatSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.3f, 1.6f)); }
+            case "nebula" -> { for (int i = 0; i < 32; i++) { double a = (Math.PI * 2 * i) / 16.0; lvl.addAlwaysVisibleParticle(ParticleTypes.WITCH, x + Math.cos(a) * 0.5, y + (i * 0.025), z + Math.sin(a) * 0.5, 0, 0.04, 0); if (i % 2 == 0) lvl.addAlwaysVisibleParticle(ParticleTypes.END_ROD, x, y + 0.5, z, Math.cos(a) * 0.3, 0.15, Math.sin(a) * 0.3); } if (CONFIG.eatSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ENDER_EYE_DEATH, 0.9f, 1.4f)); }
+        }
+    }
+}
