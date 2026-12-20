@@ -213,112 +213,17 @@ public class KillEffectsMod implements ClientModInitializer {
 
     private void onKill(Minecraft mc, ClientLevel lvl, LivingEntity t) {
         applyKill();
-        for (String m : modes(CONFIG.killMode, KILL_MODES)) fxKill(mc, lvl, t.getX(), t.getY(), t.getZ(), m);
-    }
-
-    private void fxKill(Minecraft mc, ClientLevel lvl, double x, double y, double z, String mode) {
-        switch (mode) {
-            case "meteor" -> NewEffects.meteor(mc, lvl, x, y, z, CONFIG.killSound);
-            case "nether" -> NewEffects.nether(mc, lvl, x, y, z, CONFIG.killSound);
-            case "cage" -> NewEffects.cage(mc, lvl, x, y, z, CONFIG.killSound);
-            case "tornado" -> NewEffects.tornado(mc, lvl, x, y, z, CONFIG.killSound);
-            case "angel_wings" -> NewEffects.angelWings(mc, lvl, x, y, z, CONFIG.killSound);
-            case "blackhole" -> NewEffects.blackhole(mc, lvl, x, y, z, CONFIG.killSound);
-            case "fireworks" -> NewEffects.fireworks(mc, lvl, x, y, z, CONFIG.killSound);
-            case "dna" -> NewEffects.dna(mc, lvl, x, y, z, CONFIG.killSound);
-            case "ascend" -> NewEffects.ascend(mc, lvl, x, y, z, CONFIG.killSound);
-            case "saturn" -> NewEffects.saturn(mc, lvl, x, y, z, CONFIG.killSound);
-            case "lovestruck" -> NewEffects.lovestruck(mc, lvl, x, y, z, CONFIG.killSound);
-            case "star" -> NewEffects.star(mc, lvl, x, y, z, CONFIG.killSound);
-            case "volcano" -> NewEffects.volcano(mc, lvl, x, y, z, CONFIG.killSound);
-            case "shatter" -> NewEffects.shatter(mc, lvl, x, y, z, CONFIG.killSound);
-            case "thunderstorm" -> NewEffects.thunderstorm(mc, lvl, x, y, z, CONFIG.killSound);
-            case "crown" -> NewEffects.crown(mc, lvl, x, y, z, CONFIG.killSound);
-            case "tsunami" -> NewEffects.tsunami(mc, lvl, x, y, z, CONFIG.killSound);
-            case "reaper" -> NewEffects.reaper(mc, lvl, x, y, z, CONFIG.killSound);
-            case "lightning" -> { LightningBolt b = new LightningBolt(EntityType.LIGHTNING_BOLT, lvl); b.setPos(x, y, z); b.setVisualOnly(true); lvl.addEntity(b); if (CONFIG.killSound) NewEffects.play(mc, SoundEvents.LIGHTNING_BOLT_THUNDER, 1.2f, 0.5f); }
-            case "blood" -> { var p = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState()); for (int i = 0; i < 45; i++) NewEffects.emit(lvl, x, y, z, p, x, y + 1, z, (Math.random() - 0.5) * 0.8, Math.random() * 1.5, (Math.random() - 0.5) * 0.8); if (CONFIG.killSound) NewEffects.play(mc, SoundEvents.STONE_BREAK, 0.8f, 1.0f); }
-            case "explosion" -> { for (int i = 0; i < 40; i++) { double dx = (Math.random() - 0.5) * 1.2, dy = Math.random() * 1.2, dz = (Math.random() - 0.5) * 1.2; NewEffects.emit(lvl, x, y, z, ParticleTypes.TOTEM_OF_UNDYING, x, y + 1, z, dx, dy, dz); if (i % 4 == 0) NewEffects.emit(lvl, x, y, z, ParticleTypes.HEART, x, y + 1.2, z, dx * 0.5, dy * 0.5, dz * 0.5); } if (CONFIG.killSound) NewEffects.play(mc, SoundEvents.FIREWORK_ROCKET_BLAST, 1.1f, 0.9f); }
-            case "soul" -> { for (int i = 0; i < 30; i++) { double dx = (Math.random() - 0.5) * 0.6, dy = 0.05 + Math.random() * 0.15, dz = (Math.random() - 0.5) * 0.6; NewEffects.emit(lvl, x, y, z, ParticleTypes.SOUL, x, y + 0.5, z, dx, dy, dz); NewEffects.emit(lvl, x, y, z, ParticleTypes.SOUL_FIRE_FLAME, x, y + 0.5, z, dx * 1.2, dy * 1.5, dz * 1.2); } if (CONFIG.killSound) NewEffects.play(mc, SoundEvents.SOUL_SAND_BREAK, 1.2f, 1.0f); }
-            case "wither" -> { for (int i = 0; i < 40; i++) { double dx = (Math.random() - 0.5) * 0.9, dy = Math.random() * 1.8, dz = (Math.random() - 0.5) * 0.9; NewEffects.emit(lvl, x, y, z, ParticleTypes.LARGE_SMOKE, x, y + 0.5, z, dx * 0.4, dy * 0.2, dz * 0.4); NewEffects.emit(lvl, x, y, z, ParticleTypes.WITCH, x, y + 1.0, z, dx, dy * 0.5, dz); } if (CONFIG.killSound) NewEffects.play(mc, SoundEvents.WITHER_SPAWN, 1.4f, 0.35f); }
-            case "sword" -> { for (int i = -5; i <= 5; i++) { double off = i * 0.22; NewEffects.emit(lvl, x, y, z, ParticleTypes.CRIT, x + off, y + 1.0 + off, z + off, 0, 0.1, 0); NewEffects.emit(lvl, x, y, z, ParticleTypes.ENCHANTED_HIT, x - off, y + 1.0 + off, z + off, 0, 0.1, 0); } NewEffects.emit(lvl, x, y, z, ParticleTypes.SWEEP_ATTACK, x, y + 1.1, z, 0, 0, 0); if (CONFIG.killSound) NewEffects.play(mc, SoundEvents.PLAYER_ATTACK_CRIT, 1.1f, 1.0f); }
-            case "mace" -> { NewEffects.emit(lvl, x, y, z, ParticleTypes.GUST_EMITTER_LARGE, x, y + 0.3, z, 0, 0, 0); var dust = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COBBLESTONE.defaultBlockState()); for (int i = 0; i < 36; i++) { double a = (Math.PI * 2 * i) / 36.0; NewEffects.emit(lvl, x, y, z, dust, x + Math.cos(a) * 0.5, y + 0.2, z + Math.sin(a) * 0.5, Math.cos(a) * 0.7, 0.35, Math.sin(a) * 0.7); NewEffects.emit(lvl, x, y, z, ParticleTypes.CRIT, x, y + 0.5, z, Math.cos(a) * 0.5, 0.6, Math.sin(a) * 0.5); } if (CONFIG.killSound) NewEffects.play(mc, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.0f, 0.9f); }
-            case "christmas" -> { var red = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState()); for (int i = 0; i < 40; i++) { double a = (Math.PI * 2 * i) / 20.0, r = 0.7 - (i * 0.015); NewEffects.emit(lvl, x, y, z, ParticleTypes.SNOWFLAKE, x + Math.cos(a) * r, y + (i * 0.06), z + Math.sin(a) * r, 0, 0.05, 0); if (i % 3 == 0) { NewEffects.emit(lvl, x, y, z, ParticleTypes.HAPPY_VILLAGER, x + (Math.random() - 0.5) * 1.2, y + 1.2 + Math.random(), z + (Math.random() - 0.5) * 1.2, 0, 0.1, 0); NewEffects.emit(lvl, x, y, z, red, x, y + 1.5, z, (Math.random() - 0.5) * 0.5, 0.3, (Math.random() - 0.5) * 0.5); } } if (CONFIG.killSound) NewEffects.play(mc, SoundEvents.BELL_BLOCK, 1.4f, 1.0f); }
-            case "santa" -> { var red = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState()); var snow = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SNOW_BLOCK.defaultBlockState()); for (int i = 0; i < 45; i++) { double dx = (Math.random() - 0.5) * 0.9, dy = 0.4 + Math.random() * 1.2, dz = (Math.random() - 0.5) * 0.9; NewEffects.emit(lvl, x, y, z, i % 2 == 0 ? red : snow, x, y + 1.0, z, dx, dy, dz); if (i % 3 == 0) NewEffects.emit(lvl, x, y, z, ParticleTypes.TOTEM_OF_UNDYING, x, y + 1.2, z, dx * 1.2, dy, dz * 1.2); } if (CONFIG.killSound) NewEffects.play(mc, SoundEvents.AMETHYST_BLOCK_CHIME, 1.6f, 1.0f); }
-            case "moon" -> { for (int i = -12; i <= 12; i++) { double a = i * 0.15; double px = x + Math.cos(a) * 0.85, py = y + 2.2 + Math.sin(a) * 0.85; NewEffects.emit(lvl, x, y, z, ParticleTypes.END_ROD, px, py, z, 0, 0.03, 0); if (i % 2 == 0) NewEffects.emit(lvl, x, y, z, ParticleTypes.SNOWFLAKE, px, py, z, (Math.random() - 0.5) * 0.1, -0.05, (Math.random() - 0.5) * 0.1); } if (CONFIG.killSound) NewEffects.play(mc, SoundEvents.BEACON_ACTIVATE, 1.5f, 0.7f); }
-            case "sun" -> { for (int i = 0; i < 36; i++) { double a = (Math.PI * 2 * i) / 36.0; NewEffects.emit(lvl, x, y, z, ParticleTypes.FLAME, x, y + 1.5, z, Math.cos(a) * 0.45, Math.sin(a) * 0.45, Math.sin(a) * 0.45); NewEffects.emit(lvl, x, y, z, ParticleTypes.TOTEM_OF_UNDYING, x, y + 1.5, z, Math.cos(a) * 0.6, 0.25, Math.sin(a) * 0.6); if (i % 4 == 0) NewEffects.emit(lvl, x, y, z, ParticleTypes.LAVA, x, y + 1.5, z, 0, 0.3, 0); } if (CONFIG.killSound) NewEffects.play(mc, SoundEvents.FIRECHARGE_USE, 1.2f, 0.9f); }
-            case "universe" -> { for (int i = 0; i < 50; i++) { double a = (Math.PI * 2 * i) / 25.0, vy = ((i % 10) - 4.5) * 0.12; NewEffects.emit(lvl, x, y, z, ParticleTypes.END_ROD, x, y + 1.3, z, Math.cos(a) * 0.65, vy, Math.sin(a) * 0.65); NewEffects.emit(lvl, x, y, z, ParticleTypes.PORTAL, x + Math.cos(a) * 0.8, y + 1.3 + vy, z + Math.sin(a) * 0.8, Math.cos(a) * 0.3, 0.2, Math.sin(a) * 0.3); if (i % 3 == 0) NewEffects.emit(lvl, x, y, z, ParticleTypes.WITCH, x, y + 1.4, z, (Math.random() - 0.5) * 1.1, Math.random() * 0.7, (Math.random() - 0.5) * 1.1); } if (CONFIG.killSound) { NewEffects.play(mc, SoundEvents.BEACON_ACTIVATE, 1.8f, 0.7f); NewEffects.play(mc, SoundEvents.ENDER_EYE_DEATH, 1.2f, 0.8f); } }
-        }
+        for (String m : modes(CONFIG.killMode, KILL_MODES)) KillDispatch.fxKill(mc, lvl, t.getX(), t.getY(), t.getZ(), m);
     }
 
     private void onPop(Minecraft mc, ClientLevel lvl, Player p) {
         applyPop();
-        for (String m : modes(CONFIG.popMode, POP_MODES)) fxPop(mc, lvl, p.getX(), p.getY() + 1.0, p.getZ(), m);
-    }
-
-    private void fxPop(Minecraft mc, ClientLevel lvl, double x, double y, double z, String mode) {
-        switch (mode) {
-            case "crystal" -> NewEffects.crystal(mc, lvl, x, y, z, CONFIG.popSound);
-            case "shield" -> NewEffects.shield(mc, lvl, x, y, z, CONFIG.popSound);
-            case "thunder" -> NewEffects.thunder(mc, lvl, x, y, z, CONFIG.popSound);
-            case "ghost" -> NewEffects.ghost(mc, lvl, x, y, z, CONFIG.popSound);
-            case "supernova" -> NewEffects.supernova(mc, lvl, x, y, z, CONFIG.popSound);
-            case "aurora" -> NewEffects.aurora(mc, lvl, x, y, z, CONFIG.popSound);
-            case "blizzard" -> NewEffects.blizzard(mc, lvl, x, y, z, CONFIG.popSound);
-            case "inferno" -> NewEffects.inferno(mc, lvl, x, y, z, CONFIG.popSound);
-            case "starfall" -> NewEffects.starfall(mc, lvl, x, y, z, CONFIG.popSound);
-            case "lotus" -> NewEffects.lotus(mc, lvl, x, y, z, CONFIG.popSound);
-            case "runes" -> NewEffects.runes(mc, lvl, x, y, z, CONFIG.popSound);
-            case "rebirth" -> NewEffects.rebirth(mc, lvl, x, y, z, CONFIG.popSound);
-            case "soulfire" -> NewEffects.soulfire(mc, lvl, x, y, z, CONFIG.popSound);
-            case "dragon_wings" -> NewEffects.dragonWings(mc, lvl, x, y, z, CONFIG.popSound);
-            case "clockwork" -> NewEffects.clockwork(mc, lvl, x, y, z, CONFIG.popSound);
-            case "crossflare" -> NewEffects.crossflare(mc, lvl, x, y, z, CONFIG.popSound);
-            case "phoenix" -> { for (int i = 0; i < 40; i++) { double a = (Math.PI * 2 * i) / 20.0; NewEffects.emit(lvl, x, y, z, ParticleTypes.FLAME, x + Math.cos(a) * 0.6, y, z + Math.sin(a) * 0.6, Math.cos(a) * 0.35, 0.35, Math.sin(a) * 0.35); NewEffects.emit(lvl, x, y, z, ParticleTypes.TOTEM_OF_UNDYING, x, y + 0.5, z, Math.cos(a) * 0.5, 0.4, Math.sin(a) * 0.5); } if (CONFIG.popSound) NewEffects.play(mc, SoundEvents.BEACON_POWER_SELECT, 1.4f, 0.9f); }
-            case "angel" -> { for (int i = 0; i < 24; i++) { double a = (Math.PI * 2 * i) / 24.0; NewEffects.emit(lvl, x, y, z, ParticleTypes.END_ROD, x + Math.cos(a) * 0.65, y + 1.35, z + Math.sin(a) * 0.65, 0, 0.04, 0); if (i % 3 == 0) NewEffects.emit(lvl, x, y, z, ParticleTypes.HEART, x + Math.cos(a) * 0.8, y + 0.4, z + Math.sin(a) * 0.8, 0, 0.08, 0); } if (CONFIG.popSound) NewEffects.play(mc, SoundEvents.BEACON_ACTIVATE, 1.6f, 0.8f); }
-            case "void" -> { for (int i = 0; i < 40; i++) { double dx = (Math.random() - 0.5) * 1.4, dy = (Math.random() - 0.5) * 1.4, dz = (Math.random() - 0.5) * 1.4; NewEffects.emit(lvl, x, y, z, ParticleTypes.PORTAL, x, y + 0.5, z, dx, dy, dz); NewEffects.emit(lvl, x, y, z, ParticleTypes.LARGE_SMOKE, x, y + 0.5, z, dx * 0.3, 0.15, dz * 0.3); } if (CONFIG.popSound) NewEffects.play(mc, SoundEvents.ENDER_EYE_DEATH, 1.1f, 0.9f); }
-            case "winter" -> { for (int i = 0; i < 36; i++) { double a = (Math.PI * 2 * i) / 36.0; NewEffects.emit(lvl, x, y, z, ParticleTypes.SNOWFLAKE, x, y + 0.5, z, Math.cos(a) * 0.55, 0.25, Math.sin(a) * 0.55); NewEffects.emit(lvl, x, y, z, ParticleTypes.ELECTRIC_SPARK, x, y + 0.5, z, Math.cos(a) * 0.4, 0.35, Math.sin(a) * 0.4); } if (CONFIG.popSound) NewEffects.play(mc, SoundEvents.AMETHYST_CLUSTER_BREAK, 1.4f, 0.9f); }
-            case "shockwave" -> { for (int i = 0; i < 40; i++) { double a = (Math.PI * 2 * i) / 40.0; NewEffects.emit(lvl, x, y, z, ParticleTypes.END_ROD, x, y + 0.3, z, Math.cos(a) * 0.75, 0.08, Math.sin(a) * 0.75); NewEffects.emit(lvl, x, y, z, ParticleTypes.TOTEM_OF_UNDYING, x, y + 0.8, z, Math.cos(a) * 0.5, 0.45, Math.sin(a) * 0.5); } if (CONFIG.popSound) NewEffects.play(mc, SoundEvents.FIREWORK_ROCKET_BLAST, 1.2f, 0.9f); }
-        }
+        for (String m : modes(CONFIG.popMode, POP_MODES)) PopEatDispatch.fxPop(mc, lvl, p.getX(), p.getY() + 1.0, p.getZ(), m);
     }
 
     private void onEat(Minecraft mc, ClientLevel lvl, LocalPlayer p) {
         applyEat();
-        for (String m : modes(CONFIG.eatMode, EAT_MODES)) fxEat(mc, lvl, p.getX(), p.getY() + 1.0, p.getZ(), m);
-    }
-
-    private void fxEat(Minecraft mc, ClientLevel lvl, double x, double y, double z, String mode) {
-        switch (mode) {
-            case "gold_rush" -> NewEffects.goldRush(mc, lvl, x, y, z, CONFIG.eatSound);
-            case "music" -> NewEffects.music(mc, lvl, x, y, z, CONFIG.eatSound);
-            case "rainbow" -> NewEffects.rainbow(mc, lvl, x, y, z, CONFIG.eatSound);
-            case "candy" -> NewEffects.candy(mc, lvl, x, y, z, CONFIG.eatSound);
-            case "aura" -> NewEffects.aura(mc, lvl, x, y, z, CONFIG.eatSound);
-            case "sakura" -> NewEffects.sakura(mc, lvl, x, y, z, CONFIG.eatSound);
-            case "fireflies" -> NewEffects.fireflies(mc, lvl, x, y, z, CONFIG.eatSound);
-            case "ocean" -> NewEffects.ocean(mc, lvl, x, y, z, CONFIG.eatSound);
-            case "wizard" -> NewEffects.wizard(mc, lvl, x, y, z, CONFIG.eatSound);
-            case "confetti" -> NewEffects.confetti(mc, lvl, x, y, z, CONFIG.eatSound);
-            case "diamond" -> NewEffects.diamond(mc, lvl, x, y, z, CONFIG.eatSound);
-            case "storm" -> NewEffects.storm(mc, lvl, x, y, z, CONFIG.eatSound);
-            case "snowfall" -> NewEffects.snowfall(mc, lvl, x, y, z, CONFIG.eatSound);
-            case "powerup" -> NewEffects.powerup(mc, lvl, x, y, z, CONFIG.eatSound);
-            case "lanterns" -> NewEffects.lanterns(mc, lvl, x, y, z, CONFIG.eatSound);
-            case "bubblegum" -> NewEffects.bubblegum(mc, lvl, x, y, z, CONFIG.eatSound);
-            case "comet" -> NewEffects.comet(mc, lvl, x, y, z, CONFIG.eatSound);
-            case "golden" -> { for (int i = 0; i < 25; i++) { double a = (Math.PI * 2 * i) / 25.0, dx = Math.cos(a) * 0.35, dz = Math.sin(a) * 0.35; NewEffects.emit(lvl, x, y, z, ParticleTypes.TOTEM_OF_UNDYING, x + dx, y, z + dz, dx * 0.4, 0.25, dz * 0.4); } if (CONFIG.eatSound) NewEffects.play(mc, SoundEvents.EXPERIENCE_ORB_PICKUP, 1.3f, 0.8f); }
-            case "heart" -> { for (int i = 0; i < 12; i++) { double a = (Math.PI * 2 * i) / 12.0; NewEffects.emit(lvl, x, y, z, ParticleTypes.HEART, x + Math.cos(a) * 0.7, y + 0.3, z + Math.sin(a) * 0.7, 0, 0.08, 0); } if (CONFIG.eatSound) NewEffects.play(mc, SoundEvents.AMETHYST_BLOCK_CHIME, 1.4f, 1.0f); }
-            case "sparkle" -> { for (int i = 0; i < 30; i++) NewEffects.emit(lvl, x, y, z, ParticleTypes.ENCHANT, x, y + 0.5, z, (Math.random() - 0.5) * 1.2, (Math.random() - 0.5) * 1.2, (Math.random() - 0.5) * 1.2); if (CONFIG.eatSound) NewEffects.play(mc, SoundEvents.BELL_BLOCK, 1.5f, 0.0f + 1.0f); }
-            case "flame" -> { for (int i = 0; i < 20; i++) { double a = (Math.PI * 2 * i) / 20.0; NewEffects.emit(lvl, x, y, z, ParticleTypes.FLAME, x + Math.cos(a) * 0.5, y, z + Math.sin(a) * 0.5, 0, 0.12, 0); } if (CONFIG.eatSound) NewEffects.play(mc, SoundEvents.FIRECHARGE_USE, 1.0f, 1.2f); }
-            case "dragon" -> { for (int i = 0; i < 28; i++) { double a = (Math.PI * 2 * i) / 28.0; NewEffects.emit(lvl, x, y, z, ParticleTypes.PORTAL, x + Math.cos(a) * 0.5, y + 0.3, z + Math.sin(a) * 0.5, Math.cos(a) * 0.3, 0.2, Math.sin(a) * 0.3); } if (CONFIG.eatSound) NewEffects.play(mc, SoundEvents.ENDER_EYE_DEATH, 1.0f, 1.2f); }
-            case "emerald" -> { for (int i = 0; i < 24; i++) { double a = (Math.PI * 2 * i) / 24.0; NewEffects.emit(lvl, x, y, z, ParticleTypes.HAPPY_VILLAGER, x + Math.cos(a) * 0.6, y + 0.3, z + Math.sin(a) * 0.6, 0, 0.1, 0); } if (CONFIG.eatSound) NewEffects.play(mc, SoundEvents.EXPERIENCE_ORB_PICKUP, 1.2f, 1.3f); }
-            case "frost" -> { for (int i = 0; i < 25; i++) { double a = (Math.PI * 2 * i) / 25.0; NewEffects.emit(lvl, x, y, z, ParticleTypes.SNOWFLAKE, x + Math.cos(a) * 0.5, y + 0.5, z + Math.sin(a) * 0.5, Math.cos(a) * 0.1, 0.05, Math.sin(a) * 0.1); } if (CONFIG.eatSound) NewEffects.play(mc, SoundEvents.AMETHYST_CLUSTER_BREAK, 1.2f, 1.2f); }
-            case "gift" -> { var gift = new ItemParticleOption(ParticleTypes.ITEM, Items.RED_DYE); for (int i = 0; i < 24; i++) { NewEffects.emit(lvl, x, y, z, gift, x, y + 0.5, z, (Math.random() - 0.5) * 0.6, 0.2 + Math.random() * 0.3, (Math.random() - 0.5) * 0.6); } if (CONFIG.eatSound) NewEffects.play(mc, SoundEvents.BELL_BLOCK, 1.2f, 1.3f); }
-            case "cookie" -> { var crumb = new ItemParticleOption(ParticleTypes.ITEM, Items.COOKIE); for (int i = 0; i < 20; i++) { NewEffects.emit(lvl, x, y, z, crumb, x, y + 0.6, z, (Math.random() - 0.5) * 0.4, 0.1 + Math.random() * 0.2, (Math.random() - 0.5) * 0.4); } if (CONFIG.eatSound) NewEffects.play(mc, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0f, 1.4f); }
-            case "galaxy" -> { for (int i = 0; i < 30; i++) { double a = (Math.PI * 2 * i) / 15.0; NewEffects.emit(lvl, x, y, z, ParticleTypes.END_ROD, x + Math.cos(a) * 0.6, y + (i * 0.03), z + Math.sin(a) * 0.6, 0, 0.03, 0); if (i % 3 == 0) NewEffects.emit(lvl, x, y, z, ParticleTypes.PORTAL, x, y + 0.5, z, Math.cos(a) * 0.4, 0.2, Math.sin(a) * 0.4); } if (CONFIG.eatSound) NewEffects.play(mc, SoundEvents.BEACON_ACTIVATE, 1.0f, 1.5f); }
-            case "neon" -> { for (int i = 0; i < 28; i++) { double a = (Math.PI * 2 * i) / 28.0; NewEffects.emit(lvl, x, y, z, ParticleTypes.ELECTRIC_SPARK, x + Math.cos(a) * 0.6, y + 0.5, z + Math.sin(a) * 0.6, Math.cos(a) * 0.2, 0.1, Math.sin(a) * 0.2); } if (CONFIG.eatSound) NewEffects.play(mc, SoundEvents.AMETHYST_BLOCK_CHIME, 1.3f, 1.6f); }
-            case "nebula" -> { for (int i = 0; i < 32; i++) { double a = (Math.PI * 2 * i) / 16.0; NewEffects.emit(lvl, x, y, z, ParticleTypes.WITCH, x + Math.cos(a) * 0.5, y + (i * 0.025), z + Math.sin(a) * 0.5, 0, 0.04, 0); if (i % 2 == 0) NewEffects.emit(lvl, x, y, z, ParticleTypes.END_ROD, x, y + 0.5, z, Math.cos(a) * 0.3, 0.15, Math.sin(a) * 0.3); } if (CONFIG.eatSound) NewEffects.play(mc, SoundEvents.ENDER_EYE_DEATH, 0.9f, 1.4f); }
-        }
+        for (String m : modes(CONFIG.eatMode, EAT_MODES)) PopEatDispatch.fxEat(mc, lvl, p.getX(), p.getY() + 1.0, p.getZ(), m);
     }
 
     private static List<String> modes(String cfg, List<String> all) {
@@ -345,7 +250,7 @@ public class KillEffectsMod implements ClientModInitializer {
         if (!KILL_MODES.contains(mode)) return false;
         applyKill();
         double yaw = Math.toRadians(mc.player.getYRot());
-        fxKill(mc, mc.level, mc.player.getX() - Math.sin(yaw) * 3, mc.player.getY(), mc.player.getZ() + Math.cos(yaw) * 3, mode);
+        KillDispatch.fxKill(mc, mc.level, mc.player.getX() - Math.sin(yaw) * 3, mc.player.getY(), mc.player.getZ() + Math.cos(yaw) * 3, mode);
         return true;
     }
 
@@ -355,7 +260,7 @@ public class KillEffectsMod implements ClientModInitializer {
         if (mode.equals("random")) mode = pick("random", POP_MODES);
         if (!POP_MODES.contains(mode)) return false;
         applyPop();
-        fxPop(mc, mc.level, mc.player.getX(), mc.player.getY() + 1.0, mc.player.getZ(), mode);
+        PopEatDispatch.fxPop(mc, mc.level, mc.player.getX(), mc.player.getY() + 1.0, mc.player.getZ(), mode);
         return true;
     }
 
@@ -365,7 +270,7 @@ public class KillEffectsMod implements ClientModInitializer {
         if (mode.equals("random")) mode = pick("random", EAT_MODES);
         if (!EAT_MODES.contains(mode)) return false;
         applyEat();
-        fxEat(mc, mc.level, mc.player.getX(), mc.player.getY() + 1.0, mc.player.getZ(), mode);
+        PopEatDispatch.fxEat(mc, mc.level, mc.player.getX(), mc.player.getY() + 1.0, mc.player.getZ(), mode);
         return true;
     }
 
@@ -376,38 +281,13 @@ public class KillEffectsMod implements ClientModInitializer {
         if (!HIT_MODES.contains(mode)) return false;
         applyHit();
         double yaw = Math.toRadians(mc.player.getYRot());
-        fxHit(mc, mc.level, mc.player.getX() - Math.sin(yaw) * 2.5, mc.player.getY() + 1.0, mc.player.getZ() + Math.cos(yaw) * 2.5, mode);
+        HitDispatch.fxHit(mc, mc.level, mc.player.getX() - Math.sin(yaw) * 2.5, mc.player.getY() + 1.0, mc.player.getZ() + Math.cos(yaw) * 2.5, mode);
         return true;
     }
 
     private void onHit(Minecraft mc, ClientLevel lvl, LivingEntity t) {
         applyHit();
-        for (String m : modes(EXTRA.hitMode, HIT_MODES)) fxHit(mc, lvl, t.getX(), t.getY() + t.getBbHeight() * 0.6, t.getZ(), m);
+        for (String m : modes(EXTRA.hitMode, HIT_MODES)) HitDispatch.fxHit(mc, lvl, t.getX(), t.getY() + t.getBbHeight() * 0.6, t.getZ(), m);
     }
 
-    private void fxHit(Minecraft mc, ClientLevel lvl, double x, double y, double z, String mode) {
-        boolean s = EXTRA.hitSound;
-        switch (mode) {
-            case "slash" -> NewEffects.slash(mc, lvl, x, y, z, s);
-            case "sparks" -> NewEffects.sparks(mc, lvl, x, y, z, s);
-            case "fireburst" -> NewEffects.fireburst(mc, lvl, x, y, z, s);
-            case "frostbite" -> NewEffects.frostbite(mc, lvl, x, y, z, s);
-            case "zap" -> NewEffects.zap(mc, lvl, x, y, z, s);
-            case "ripple" -> NewEffects.ripple(mc, lvl, x, y, z, s);
-            case "shadow" -> NewEffects.shadow(mc, lvl, x, y, z, s);
-            case "stardust" -> NewEffects.stardust(mc, lvl, x, y, z, s);
-            case "hearts" -> NewEffects.hearts(mc, lvl, x, y, z, s);
-            case "coins" -> NewEffects.coins(mc, lvl, x, y, z, s);
-            case "bloodsplat" -> NewEffects.bloodsplat(mc, lvl, x, y, z, s);
-            case "venom" -> NewEffects.venom(mc, lvl, x, y, z, s);
-            case "crescent" -> NewEffects.crescent(mc, lvl, x, y, z, s);
-            case "shockring" -> NewEffects.shockring(mc, lvl, x, y, z, s);
-            case "embers" -> NewEffects.embers(mc, lvl, x, y, z, s);
-            case "confettihit" -> NewEffects.confettihit(mc, lvl, x, y, z, s);
-            case "runehit" -> NewEffects.runehit(mc, lvl, x, y, z, s);
-            case "blossom" -> NewEffects.blossom(mc, lvl, x, y, z, s);
-            case "gust" -> NewEffects.gust(mc, lvl, x, y, z, s);
-            case "crystalshard" -> NewEffects.crystalshard(mc, lvl, x, y, z, s);
-        }
-    }
 }
