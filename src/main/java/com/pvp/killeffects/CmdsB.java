@@ -1,0 +1,77 @@
+package com.pvp.killeffects;
+
+import com.mojang.brigadier.arguments.DoubleArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import static com.pvp.killeffects.Cfg.CONFIG;
+import static com.pvp.killeffects.Cfg.EXTRA;
+import static com.pvp.killeffects.Modes.*;
+import static com.pvp.killeffects.Runner.*;
+
+public class CmdsB {
+    public static void init() {
+        ClientCommandRegistrationCallback.EVENT.register((d, reg) -> {
+            d.register(ClientCommands.literal("hiteffect")
+                .then(ClientCommands.literal("toggle").executes(c -> { EXTRA.hitEnabled = !EXTRA.hitEnabled; EXTRA.save(); c.getSource().sendFeedback(Component.literal("§b[Hit] §f" + EXTRA.hitEnabled)); return 1; }))
+                .then(ClientCommands.literal("sound").executes(c -> { EXTRA.hitSound = !EXTRA.hitSound; EXTRA.save(); c.getSource().sendFeedback(Component.literal("§b[Hit Sound] §f" + EXTRA.hitSound)); return 1; }))
+                .then(ClientCommands.literal("random").executes(c -> { EXTRA.hitMode = "random"; EXTRA.save(); c.getSource().sendFeedback(Component.literal("§b[Hit Mode] §brandom")); return 1; }))
+                .then(ClientCommands.literal("scale").then(ClientCommands.argument("v", DoubleArgumentType.doubleArg(0.3, 3.0)).executes(c -> { EXTRA.hitScale = DoubleArgumentType.getDouble(c, "v"); EXTRA.save(); c.getSource().sendFeedback(Component.literal("§b[Hit Scale] §f" + EXTRA.hitScale)); return 1; })))
+                .then(ClientCommands.literal("volume").then(ClientCommands.argument("v", DoubleArgumentType.doubleArg(0.0, 2.0)).executes(c -> { EXTRA.hitVolume = DoubleArgumentType.getDouble(c, "v"); EXTRA.save(); c.getSource().sendFeedback(Component.literal("§b[Hit Volume] §f" + EXTRA.hitVolume)); return 1; })))
+                .then(ClientCommands.literal("list").executes(c -> { c.getSource().sendFeedback(Component.literal("§7" + String.join(", ", HIT_MODES))); return 1; }))
+                .then(ClientCommands.literal("preview").then(ClientCommands.argument("m", StringArgumentType.word())
+                    .suggests((c, b) -> { HIT_MODES.forEach(b::suggest); return b.buildFuture(); })
+                    .executes(c -> { if (!previewHit(StringArgumentType.getString(c, "m").toLowerCase())) c.getSource().sendFeedback(Component.literal("§cUnknown mode")); return 1; })))
+                .then(ClientCommands.literal("mode").then(ClientCommands.argument("m", StringArgumentType.word())
+                    .suggests((c, b) -> { HIT_MODES.forEach(b::suggest); b.suggest("combo"); return b.buildFuture(); })
+                    .executes(c -> { EXTRA.hitMode = buildMode(StringArgumentType.getString(c, "m"), null, HIT_MODES); EXTRA.save(); c.getSource().sendFeedback(Component.literal("§b[Hit Mode] §f" + EXTRA.hitMode)); return 1; })
+                    .then(ClientCommands.argument("list", StringArgumentType.greedyString())
+                        .suggests((c, b) -> suggestList(b, HIT_MODES))
+                        .executes(c -> { EXTRA.hitMode = buildMode(StringArgumentType.getString(c, "m"), StringArgumentType.getString(c, "list"), HIT_MODES); EXTRA.save(); c.getSource().sendFeedback(Component.literal("§b[Hit Mode] §f" + EXTRA.hitMode)); return 1; })))));
+            d.register(ClientCommands.literal("popeffect")
+                .then(ClientCommands.literal("scale").then(ClientCommands.argument("v", DoubleArgumentType.doubleArg(0.3, 3.0)).executes(c -> { EXTRA.popScale = DoubleArgumentType.getDouble(c, "v"); EXTRA.save(); c.getSource().sendFeedback(Component.literal("§e[Pop Scale] §f" + EXTRA.popScale)); return 1; })))
+                .then(ClientCommands.literal("volume").then(ClientCommands.argument("v", DoubleArgumentType.doubleArg(0.0, 2.0)).executes(c -> { EXTRA.popVolume = DoubleArgumentType.getDouble(c, "v"); EXTRA.save(); c.getSource().sendFeedback(Component.literal("§e[Pop Volume] §f" + EXTRA.popVolume)); return 1; })))
+                .then(ClientCommands.literal("list").executes(c -> { c.getSource().sendFeedback(Component.literal("§7" + String.join(", ", POP_MODES))); return 1; }))
+                .then(ClientCommands.literal("preview").then(ClientCommands.argument("m", StringArgumentType.word())
+                    .suggests((c, b) -> { POP_MODES.forEach(b::suggest); return b.buildFuture(); })
+                    .executes(c -> { if (!previewPop(StringArgumentType.getString(c, "m").toLowerCase())) c.getSource().sendFeedback(Component.literal("§cUnknown mode")); return 1; })))
+                .then(ClientCommands.literal("toggle").executes(c -> { CONFIG.popEnabled = !CONFIG.popEnabled; CONFIG.save(); c.getSource().sendFeedback(Component.literal("§e[Pop] §f" + CONFIG.popEnabled)); return 1; }))
+                .then(ClientCommands.literal("sound").executes(c -> { CONFIG.popSound = !CONFIG.popSound; CONFIG.save(); c.getSource().sendFeedback(Component.literal("§e[Pop Sound] §f" + CONFIG.popSound)); return 1; }))
+                .then(ClientCommands.literal("random").executes(c -> { CONFIG.popMode = "random"; CONFIG.save(); c.getSource().sendFeedback(Component.literal("§e[Pop Mode] §brandom")); return 1; }))
+                .then(ClientCommands.literal("mode").then(ClientCommands.argument("m", StringArgumentType.word())
+                    .suggests((c, b) -> { POP_MODES.forEach(b::suggest); b.suggest("combo"); return b.buildFuture(); })
+                    .executes(c -> { CONFIG.popMode = buildMode(StringArgumentType.getString(c, "m"), null, POP_MODES); CONFIG.save(); c.getSource().sendFeedback(Component.literal("§e[Pop Mode] §f" + CONFIG.popMode)); return 1; })
+                    .then(ClientCommands.argument("list", StringArgumentType.greedyString())
+                        .suggests((c, b) -> suggestList(b, POP_MODES))
+                        .executes(c -> { CONFIG.popMode = buildMode(StringArgumentType.getString(c, "m"), StringArgumentType.getString(c, "list"), POP_MODES); CONFIG.save(); c.getSource().sendFeedback(Component.literal("§e[Pop Mode] §f" + CONFIG.popMode)); return 1; })))));
+        });
+    }
+}
