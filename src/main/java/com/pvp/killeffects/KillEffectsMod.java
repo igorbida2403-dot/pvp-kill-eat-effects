@@ -36,9 +36,9 @@ public class KillEffectsMod implements ClientModInitializer {
     public static KillEffectsConfig CONFIG;
     private static final Map<Integer, Long> TARGETS = new HashMap<>();
     private static final Map<Integer, Integer> TOTEMS = new HashMap<>();
-    private static final List<String> KILL_MODES = List.of("random", "lightning", "blood", "explosion", "soul", "wither", "sword", "mace", "christmas", "santa", "moon", "sun", "universe", "meteor", "nether", "cage", "tornado", "angel_wings", "blackhole");
-    private static final List<String> EAT_MODES = List.of("random", "golden", "heart", "sparkle", "flame", "dragon", "emerald", "frost", "gift", "cookie", "galaxy", "neon", "nebula", "gold_rush", "music", "rainbow", "candy", "aura");
-    private static final List<String> POP_MODES = List.of("random", "phoenix", "angel", "void", "winter", "shockwave", "crystal", "shield", "thunder", "ghost");
+    private static final List<String> KILL_MODES = List.of("random", "lightning", "blood", "explosion", "soul", "wither", "sword", "mace", "christmas", "santa", "moon", "sun", "universe", "meteor", "nether", "cage", "tornado", "angel_wings", "blackhole", "fireworks", "dna", "ascend", "saturn", "lovestruck", "star", "volcano");
+    private static final List<String> EAT_MODES = List.of("random", "golden", "heart", "sparkle", "flame", "dragon", "emerald", "frost", "gift", "cookie", "galaxy", "neon", "nebula", "gold_rush", "music", "rainbow", "candy", "aura", "sakura", "fireflies", "ocean", "wizard", "confetti", "diamond", "storm");
+    private static final List<String> POP_MODES = List.of("random", "phoenix", "angel", "void", "winter", "shockwave", "crystal", "shield", "thunder", "ghost", "supernova", "aurora", "blizzard", "inferno", "starfall", "lotus", "runes");
     private boolean wasEating = false;
     private int lastCount = 0;
     private InteractionHand eatHand = InteractionHand.MAIN_HAND;
@@ -178,6 +178,13 @@ public class KillEffectsMod implements ClientModInitializer {
             case "tornado" -> NewEffects.tornado(mc, lvl, x, y, z, CONFIG.killSound);
             case "angel_wings" -> NewEffects.angelWings(mc, lvl, x, y, z, CONFIG.killSound);
             case "blackhole" -> NewEffects.blackhole(mc, lvl, x, y, z, CONFIG.killSound);
+            case "fireworks" -> NewEffects.fireworks(mc, lvl, x, y, z, CONFIG.killSound);
+            case "dna" -> NewEffects.dna(mc, lvl, x, y, z, CONFIG.killSound);
+            case "ascend" -> NewEffects.ascend(mc, lvl, x, y, z, CONFIG.killSound);
+            case "saturn" -> NewEffects.saturn(mc, lvl, x, y, z, CONFIG.killSound);
+            case "lovestruck" -> NewEffects.lovestruck(mc, lvl, x, y, z, CONFIG.killSound);
+            case "star" -> NewEffects.star(mc, lvl, x, y, z, CONFIG.killSound);
+            case "volcano" -> NewEffects.volcano(mc, lvl, x, y, z, CONFIG.killSound);
             case "lightning" -> { LightningBolt b = new LightningBolt(EntityType.LIGHTNING_BOLT, lvl); b.setPos(x, y, z); b.setVisualOnly(true); lvl.addEntity(b); if (CONFIG.killSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.LIGHTNING_BOLT_THUNDER, 1.2f, 0.5f)); }
             case "blood" -> { var p = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState()); for (int i = 0; i < 45; i++) lvl.addAlwaysVisibleParticle(p, x, y + 1, z, (Math.random() - 0.5) * 0.8, Math.random() * 1.5, (Math.random() - 0.5) * 0.8); if (CONFIG.killSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.STONE_BREAK, 0.8f, 1.0f)); }
             case "explosion" -> { for (int i = 0; i < 40; i++) { double dx = (Math.random() - 0.5) * 1.2, dy = Math.random() * 1.2, dz = (Math.random() - 0.5) * 1.2; lvl.addAlwaysVisibleParticle(ParticleTypes.TOTEM_OF_UNDYING, x, y + 1, z, dx, dy, dz); if (i % 4 == 0) lvl.addAlwaysVisibleParticle(ParticleTypes.HEART, x, y + 1.2, z, dx * 0.5, dy * 0.5, dz * 0.5); } if (CONFIG.killSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.FIREWORK_ROCKET_BLAST, 1.1f, 0.9f)); }
@@ -201,6 +208,13 @@ public class KillEffectsMod implements ClientModInitializer {
             case "shield" -> NewEffects.shield(mc, lvl, x, y, z, CONFIG.popSound);
             case "thunder" -> NewEffects.thunder(mc, lvl, x, y, z, CONFIG.popSound);
             case "ghost" -> NewEffects.ghost(mc, lvl, x, y, z, CONFIG.popSound);
+            case "supernova" -> NewEffects.supernova(mc, lvl, x, y, z, CONFIG.popSound);
+            case "aurora" -> NewEffects.aurora(mc, lvl, x, y, z, CONFIG.popSound);
+            case "blizzard" -> NewEffects.blizzard(mc, lvl, x, y, z, CONFIG.popSound);
+            case "inferno" -> NewEffects.inferno(mc, lvl, x, y, z, CONFIG.popSound);
+            case "starfall" -> NewEffects.starfall(mc, lvl, x, y, z, CONFIG.popSound);
+            case "lotus" -> NewEffects.lotus(mc, lvl, x, y, z, CONFIG.popSound);
+            case "runes" -> NewEffects.runes(mc, lvl, x, y, z, CONFIG.popSound);
             case "phoenix" -> { for (int i = 0; i < 40; i++) { double a = (Math.PI * 2 * i) / 20.0; lvl.addAlwaysVisibleParticle(ParticleTypes.FLAME, x + Math.cos(a) * 0.6, y, z + Math.sin(a) * 0.6, Math.cos(a) * 0.35, 0.35, Math.sin(a) * 0.35); lvl.addAlwaysVisibleParticle(ParticleTypes.TOTEM_OF_UNDYING, x, y + 0.5, z, Math.cos(a) * 0.5, 0.4, Math.sin(a) * 0.5); } if (CONFIG.popSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BEACON_POWER_SELECT, 1.4f, 0.9f)); }
             case "angel" -> { for (int i = 0; i < 24; i++) { double a = (Math.PI * 2 * i) / 24.0; lvl.addAlwaysVisibleParticle(ParticleTypes.END_ROD, x + Math.cos(a) * 0.65, y + 1.35, z + Math.sin(a) * 0.65, 0, 0.04, 0); if (i % 3 == 0) lvl.addAlwaysVisibleParticle(ParticleTypes.HEART, x + Math.cos(a) * 0.8, y + 0.4, z + Math.sin(a) * 0.8, 0, 0.08, 0); } if (CONFIG.popSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BEACON_ACTIVATE, 1.6f, 0.8f)); }
             case "void" -> { for (int i = 0; i < 40; i++) { double dx = (Math.random() - 0.5) * 1.4, dy = (Math.random() - 0.5) * 1.4, dz = (Math.random() - 0.5) * 1.4; lvl.addAlwaysVisibleParticle(ParticleTypes.PORTAL, x, y + 0.5, z, dx, dy, dz); lvl.addAlwaysVisibleParticle(ParticleTypes.LARGE_SMOKE, x, y + 0.5, z, dx * 0.3, 0.15, dz * 0.3); } if (CONFIG.popSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ENDER_EYE_DEATH, 1.1f, 0.9f)); }
@@ -218,6 +232,13 @@ public class KillEffectsMod implements ClientModInitializer {
             case "rainbow" -> NewEffects.rainbow(mc, lvl, x, y, z, CONFIG.eatSound);
             case "candy" -> NewEffects.candy(mc, lvl, x, y, z, CONFIG.eatSound);
             case "aura" -> NewEffects.aura(mc, lvl, x, y, z, CONFIG.eatSound);
+            case "sakura" -> NewEffects.sakura(mc, lvl, x, y, z, CONFIG.eatSound);
+            case "fireflies" -> NewEffects.fireflies(mc, lvl, x, y, z, CONFIG.eatSound);
+            case "ocean" -> NewEffects.ocean(mc, lvl, x, y, z, CONFIG.eatSound);
+            case "wizard" -> NewEffects.wizard(mc, lvl, x, y, z, CONFIG.eatSound);
+            case "confetti" -> NewEffects.confetti(mc, lvl, x, y, z, CONFIG.eatSound);
+            case "diamond" -> NewEffects.diamond(mc, lvl, x, y, z, CONFIG.eatSound);
+            case "storm" -> NewEffects.storm(mc, lvl, x, y, z, CONFIG.eatSound);
             case "golden" -> { for (int i = 0; i < 25; i++) { double a = (Math.PI * 2 * i) / 25.0, dx = Math.cos(a) * 0.35, dz = Math.sin(a) * 0.35; lvl.addAlwaysVisibleParticle(ParticleTypes.TOTEM_OF_UNDYING, x + dx, y, z + dz, dx * 0.4, 0.25, dz * 0.4); } if (CONFIG.eatSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.3f, 0.8f)); }
             case "heart" -> { for (int i = 0; i < 12; i++) { double a = (Math.PI * 2 * i) / 12.0; lvl.addAlwaysVisibleParticle(ParticleTypes.HEART, x + Math.cos(a) * 0.7, y + 0.3, z + Math.sin(a) * 0.7, 0, 0.08, 0); } if (CONFIG.eatSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.4f, 1.0f)); }
             case "sparkle" -> { for (int i = 0; i < 30; i++) lvl.addAlwaysVisibleParticle(ParticleTypes.ENCHANT, x, y + 0.5, z, (Math.random() - 0.5) * 1.2, (Math.random() - 0.5) * 1.2, (Math.random() - 0.5) * 1.2); if (CONFIG.eatSound) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BELL_BLOCK, 1.5f, 0.0f + 1.0f)); }
