@@ -1,0 +1,48 @@
+package com.pvp.killeffects;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import net.fabricmc.loader.api.FabricLoader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+public class ExtraSettings {
+    public double killScale = 1.0;
+    public double eatScale = 1.0;
+    public double popScale = 1.0;
+    public double hitScale = 1.0;
+    public double killVolume = 1.0;
+    public double eatVolume = 1.0;
+    public double popVolume = 1.0;
+    public double hitVolume = 1.0;
+    public boolean hitEnabled = true;
+    public boolean hitSound = true;
+    public String hitMode = "random";
+
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+
+    private static Path file() {
+        return FabricLoader.getInstance().getConfigDir().resolve("pvpeffects_extra.json");
+    }
+
+    public static ExtraSettings load() {
+        try {
+            Path f = file();
+            if (Files.exists(f)) {
+                ExtraSettings s = GSON.fromJson(Files.readString(f), ExtraSettings.class);
+                if (s != null) return s;
+            }
+        } catch (Exception ignored) {
+        }
+        ExtraSettings s = new ExtraSettings();
+        s.save();
+        return s;
+    }
+
+    public void save() {
+        try {
+            Files.writeString(file(), GSON.toJson(this));
+        } catch (Exception ignored) {
+        }
+    }
+}
