@@ -35,7 +35,7 @@ import java.util.Map;
 
 public class HitDispatch {
     public static void fxHit(Minecraft mc, ClientLevel lvl, double x, double y, double z, String mode) {
-        boolean s = KillEffectsMod.EXTRA.hitSound;
+        boolean s = NewEffects.HIT_SOUND;
         switch (mode) {
             case "slash" -> HitFxA.slash(mc, lvl, x, y, z, s);
             case "sparks" -> HitFxA.sparks(mc, lvl, x, y, z, s);
