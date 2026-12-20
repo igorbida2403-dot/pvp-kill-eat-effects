@@ -9,6 +9,10 @@ import net.minecraft.sounds.SoundEvent;
 public class NewEffects {
     public static double SCALE = 1.0;
     public static float VOLUME = 1.0f;
+    public static boolean KILL_SOUND = true;
+    public static boolean EAT_SOUND = true;
+    public static boolean POP_SOUND = true;
+    public static boolean HIT_SOUND = true;
 
     public static void emit(ClientLevel lvl, double ox, double oy, double oz, ParticleOptions type, double px, double py, double pz, double vx, double vy, double vz) {
         lvl.addAlwaysVisibleParticle(type, ox + (px - ox) * SCALE, oy + (py - oy) * SCALE, oz + (pz - oz) * SCALE, vx * SCALE, vy * SCALE, vz * SCALE);
