@@ -17,6 +17,12 @@ public class MoreDispatch {
                 case "possession" -> HorrorFxA.possession(mc, lvl, x, y, z, s);
                 case "bloodmoon" -> HorrorFxA.bloodmoon(mc, lvl, x, y, z, s);
                 case "bonehands" -> HorrorFxA.bonehands(mc, lvl, x, y, z, s);
+                case "eventhorizon" -> LongFxA.eventhorizon(mc, lvl, x, y, z, s);
+                case "meteorshower" -> LongFxA.meteorshower(mc, lvl, x, y, z, s);
+                case "grave" -> LongFxA.grave(mc, lvl, x, y, z, s);
+                case "portalsummon" -> LongFxA.portalsummon(mc, lvl, x, y, z, s);
+                case "phoenixflight" -> LongFxA.phoenixflight(mc, lvl, x, y, z, s);
+                case "stormcloud" -> LongFxA.stormcloud(mc, lvl, x, y, z, s);
                 default -> KillDispatch.fxKill(mc, lvl, x, y, z, mode);
             }
         } finally {
@@ -36,6 +42,11 @@ public class MoreDispatch {
                 case "vampire" -> HorrorFxA.vampire(mc, lvl, x, y, z, s);
                 case "infection" -> HorrorFxA.infection(mc, lvl, x, y, z, s);
                 case "whispers" -> HorrorFxA.whispers(mc, lvl, x, y, z, s);
+                case "auroraveil" -> LongFxB.auroraveil(mc, lvl, x, y, z, s);
+                case "butterflyswarm" -> LongFxB.butterflyswarm(mc, lvl, x, y, z, s);
+                case "lanternfestival" -> LongFxB.lanternfestival(mc, lvl, x, y, z, s);
+                case "fireworkshow" -> LongFxB.fireworkshow(mc, lvl, x, y, z, s);
+                case "cometshower" -> LongFxB.cometshower(mc, lvl, x, y, z, s);
                 default -> PopEatDispatch.fxEat(mc, lvl, x, y, z, mode);
             }
         } finally {
@@ -57,6 +68,12 @@ public class MoreDispatch {
                 case "haunting" -> HorrorFxB.haunting(mc, lvl, x, y, z, s);
                 case "soulabsorb" -> HorrorFxB.soulabsorb(mc, lvl, x, y, z, s);
                 case "totemsink" -> HorrorFxB.totemsink(mc, lvl, x, y, z, s);
+                case "timerewind" -> LongFxC.timerewind(mc, lvl, x, y, z, s);
+                case "dragonpass" -> LongFxC.dragonpass(mc, lvl, x, y, z, s);
+                case "lightningcage" -> LongFxC.lightningcage(mc, lvl, x, y, z, s);
+                case "soulstorm" -> LongFxC.soulstorm(mc, lvl, x, y, z, s);
+                case "rebirthpillar" -> LongFxC.rebirthpillar(mc, lvl, x, y, z, s);
+                case "galaxyspin" -> LongFxC.galaxyspin(mc, lvl, x, y, z, s);
                 default -> PopEatDispatch.fxPop(mc, lvl, x, y, z, mode);
             }
         } finally {
