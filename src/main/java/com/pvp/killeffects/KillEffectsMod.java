@@ -53,6 +53,8 @@ public class KillEffectsMod implements ClientModInitializer {
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             if (world.isClientSide() && CONFIG.killEnabled && entity instanceof LivingEntity && (!CONFIG.playersOnly || entity instanceof Player)) {
                 TARGETS.put(entity.getId(), System.currentTimeMillis());
+                if (Cfg.WEAPONS.size() > 200) Cfg.WEAPONS.clear();
+                Cfg.WEAPONS.put(entity.getId(), Watchers.category(player.getMainHandItem()));
             }
             if (world.isClientSide() && EXTRA.hitEnabled && entity instanceof LivingEntity hitTarget && (!CONFIG.playersOnly || entity instanceof Player)) {
                 Minecraft hm = Minecraft.getInstance();
@@ -63,6 +65,7 @@ public class KillEffectsMod implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (mc.level == null || mc.player == null) return;
+            Watchers.blockTick(mc);
             if (CONFIG.killEnabled) {
                 long now = System.currentTimeMillis();
                 Iterator<Map.Entry<Integer, Long>> it = TARGETS.entrySet().iterator();
@@ -108,6 +111,7 @@ public class KillEffectsMod implements ClientModInitializer {
 
         CmdsA.init();
         CmdsB.init();
+        CmdsC.init();
     }
 
 }
