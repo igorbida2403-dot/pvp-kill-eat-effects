@@ -15,7 +15,7 @@ import static com.pvp.killeffects.NewEffects.snd;
 
 public class KillFxA {
     public static void meteor(Minecraft mc, ClientLevel lvl, double x, double y, double z, boolean sound) {
-        for (double h = 0; h <= 14; h += 0.5) {
+        for (double h = 14; h >= 0; h -= 0.5) {
             double px = x + h * 0.3, py = y + h, pz = z + h * 0.15;
             emit(lvl, x, y, z, ParticleTypes.LAVA, px, py, pz, 0, 0, 0);
             emit(lvl, x, y, z, ParticleTypes.FLAME, px, py, pz, 0, 0.02, 0);
