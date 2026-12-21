@@ -25,6 +25,11 @@ public class ExtraSettings {
     public String blockMode = "random";
     public double blockScale = 1.0;
     public double blockVolume = 1.0;
+    public double killDur = 1.5;
+    public double eatDur = 1.0;
+    public double popDur = 1.5;
+    public double hitDur = 0.0;
+    public double blockDur = 0.3;
     public boolean weaponEnabled = false;
     public java.util.Map<String, String> weaponModes = new java.util.HashMap<>();
 
