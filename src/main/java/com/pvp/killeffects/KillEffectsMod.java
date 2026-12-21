@@ -114,3 +114,5 @@ public class KillEffectsMod implements ClientModInitializer {
         CmdsB.init();
         CmdsC.init();
     }
+
+}
