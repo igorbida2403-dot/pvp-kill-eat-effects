@@ -3,7 +3,7 @@ package com.pvp.killeffects;
 import java.util.List;
 
 public class Presets {
-    public static final List<String> NAMES = List.of("beauty", "pvp", "minimal", "epic", "dark", "winter", "fire", "chaos");
+    public static final List<String> NAMES = List.of("beauty", "pvp", "minimal", "epic", "dark", "winter", "fire", "chaos", "horror");
 
     private static void set(String kill, String eat, String pop, String hit, String block, double scale, double vol) {
         KillEffectsConfig c = Cfg.CONFIG;
@@ -27,6 +27,7 @@ public class Presets {
             case "winter" -> set("random:christmas,santa,moon,shatter,iceberg", "random:frost,snowfall,gift", "random:winter,blizzard,frostnova", "random:frostbite,ripple", "frostshield", 1.0, 1.0);
             case "fire" -> set("random:sun,volcano,meteor,explosion", "random:flame,lanterns,featherfire", "random:phoenix,inferno", "random:fireburst,embers,flare", "random:reflect,ironwall", 1.1, 1.0);
             case "chaos" -> set("random", "random", "random", "random", "random", 1.0, 1.0);
+            case "horror" -> set("random:nightmare,possession,bloodmoon,bonehands,reaper,wither,soul", "random:vampire,infection,whispers", "random:demon,scream,haunting,soulabsorb,ghost,soulfire", "random:claws,bleed,rot,bite,shadow,bloodsplat", "random:bonewall,curseshield,ironwall", 1.0, 0.8);
             default -> { return false; }
         }
         setAll(true);
