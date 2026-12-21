@@ -19,6 +19,15 @@ public class ExtraSettings {
     public boolean hitSound = true;
     public String hitMode = "random";
 
+    public boolean blockEnabled = true;
+    public boolean blockSound = true;
+    public boolean blockOwnOnly = false;
+    public String blockMode = "random";
+    public double blockScale = 1.0;
+    public double blockVolume = 1.0;
+    public boolean weaponEnabled = false;
+    public java.util.Map<String, String> weaponModes = new java.util.HashMap<>();
+
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private static Path file() {
