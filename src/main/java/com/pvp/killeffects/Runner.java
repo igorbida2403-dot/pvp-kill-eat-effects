@@ -37,13 +37,13 @@ import static com.pvp.killeffects.Cfg.EXTRA;
 import static com.pvp.killeffects.Modes.*;
 
 public class Runner {
-    public static void applyKill() { NewEffects.SCALE = EXTRA.killScale; NewEffects.VOLUME = (float) EXTRA.killVolume; NewEffects.KILL_SOUND = CONFIG.killSound; }
+    public static void applyKill() { NewEffects.SCALE = EXTRA.killScale; NewEffects.VOLUME = (float) EXTRA.killVolume; NewEffects.KILL_SOUND = CONFIG.killSound; NewEffects.DURATION = (int) Math.round(EXTRA.killDur * 20); }
 
-    public static void applyEat() { NewEffects.SCALE = EXTRA.eatScale; NewEffects.VOLUME = (float) EXTRA.eatVolume; NewEffects.EAT_SOUND = CONFIG.eatSound; }
+    public static void applyEat() { NewEffects.SCALE = EXTRA.eatScale; NewEffects.VOLUME = (float) EXTRA.eatVolume; NewEffects.EAT_SOUND = CONFIG.eatSound; NewEffects.DURATION = (int) Math.round(EXTRA.eatDur * 20); }
 
-    public static void applyPop() { NewEffects.SCALE = EXTRA.popScale; NewEffects.VOLUME = (float) EXTRA.popVolume; NewEffects.POP_SOUND = CONFIG.popSound; }
+    public static void applyPop() { NewEffects.SCALE = EXTRA.popScale; NewEffects.VOLUME = (float) EXTRA.popVolume; NewEffects.POP_SOUND = CONFIG.popSound; NewEffects.DURATION = (int) Math.round(EXTRA.popDur * 20); }
 
-    public static void applyHit() { NewEffects.SCALE = EXTRA.hitScale; NewEffects.VOLUME = (float) EXTRA.hitVolume; NewEffects.HIT_SOUND = EXTRA.hitSound; }
+    public static void applyHit() { NewEffects.SCALE = EXTRA.hitScale; NewEffects.VOLUME = (float) EXTRA.hitVolume; NewEffects.HIT_SOUND = EXTRA.hitSound; NewEffects.DURATION = (int) Math.round(EXTRA.hitDur * 20); }
 
     public static void onKill(Minecraft mc, ClientLevel lvl, LivingEntity t) {
         applyKill();
@@ -113,7 +113,7 @@ public class Runner {
         for (String m : modes(EXTRA.hitMode, HIT_MODES)) MoreDispatch.hit(mc, lvl, t.getX(), t.getY() + t.getBbHeight() * 0.6, t.getZ(), m);
     }
 
-    public static void applyBlock() { NewEffects.SCALE = EXTRA.blockScale; NewEffects.VOLUME = (float) EXTRA.blockVolume; NewEffects.BLOCK_SOUND = EXTRA.blockSound; }
+    public static void applyBlock() { NewEffects.SCALE = EXTRA.blockScale; NewEffects.VOLUME = (float) EXTRA.blockVolume; NewEffects.BLOCK_SOUND = EXTRA.blockSound; NewEffects.DURATION = (int) Math.round(EXTRA.blockDur * 20); }
 
     public static void onBlock(Minecraft mc, ClientLevel lvl, Player pl) {
         if (EXTRA.blockOwnOnly && pl != mc.player) return;
