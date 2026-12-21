@@ -2,7 +2,9 @@ package com.pvp.killeffects;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.sounds.SoundEvent;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedList;
@@ -12,6 +14,9 @@ public class Timeline {
     public static class Item {
         final ParticleOptions type;
         final double x, y, z, vx, vy, vz;
+        SoundEvent snd;
+        Minecraft mc;
+        float a, b;
         int delay;
         ClientLevel lvl;
 
@@ -39,6 +44,19 @@ public class Timeline {
         if (capture != null && ticks > minTicks) minTicks = ticks;
     }
 
+    public static void sound(Minecraft mc, SoundEvent s, float a, float b) {
+        if (capture == null) {
+            NewEffects.play(mc, s, a, b);
+            return;
+        }
+        Item it = new Item(null, 0, 0, 0, 0, 0, 0);
+        it.snd = s;
+        it.mc = mc;
+        it.a = a;
+        it.b = b * NewEffects.VOLUME;
+        capture.add(it);
+    }
+
     public static void end(ClientLevel lvl, int ticks) {
         List<Item> items = capture;
         capture = null;
@@ -59,6 +77,10 @@ public class Timeline {
     }
 
     private static void spawn(ClientLevel lvl, Item it) {
+        if (it.snd != null) {
+            if (it.b > 0f) it.mc.getSoundManager().play(SimpleSoundInstance.forUI(it.snd, it.a, it.b));
+            return;
+        }
         lvl.addAlwaysVisibleParticle(it.type, it.x, it.y, it.z, it.vx, it.vy, it.vz);
     }
 
