@@ -14,10 +14,16 @@ public class NewEffects {
     public static boolean POP_SOUND = true;
     public static boolean HIT_SOUND = true;
     public static boolean BLOCK_SOUND = true;
+    public static int DURATION = 0;
     public static double YAW = 0;
 
     public static void emit(ClientLevel lvl, double ox, double oy, double oz, ParticleOptions type, double px, double py, double pz, double vx, double vy, double vz) {
-        lvl.addAlwaysVisibleParticle(type, ox + (px - ox) * SCALE, oy + (py - oy) * SCALE, oz + (pz - oz) * SCALE, vx * SCALE, vy * SCALE, vz * SCALE);
+        double X = ox + (px - ox) * SCALE, Y = oy + (py - oy) * SCALE, Z = oz + (pz - oz) * SCALE;
+        if (Timeline.capture != null) {
+            Timeline.capture.add(new Timeline.Item(type, X, Y, Z, vx * SCALE, vy * SCALE, vz * SCALE));
+            return;
+        }
+        lvl.addAlwaysVisibleParticle(type, X, Y, Z, vx * SCALE, vy * SCALE, vz * SCALE);
     }
 
     public static void play(Minecraft mc, SoundEvent s, float a, float b) {
