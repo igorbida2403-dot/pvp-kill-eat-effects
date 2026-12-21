@@ -67,6 +67,7 @@ public class KillEffectsMod implements ClientModInitializer {
             if (mc.level == null || mc.player == null) return;
             Watchers.blockTick(mc);
             Timeline.tick(mc);
+            EventWatch.tick(mc);
             if (CONFIG.killEnabled) {
                 long now = System.currentTimeMillis();
                 Iterator<Map.Entry<Integer, Long>> it = TARGETS.entrySet().iterator();
@@ -96,6 +97,7 @@ public class KillEffectsMod implements ClientModInitializer {
                 if (p.isUsingItem() && active.has(DataComponents.FOOD)) {
                     if (!wasEating) {
                         wasEating = true;
+                        Cfg.FOOD = Resolve.foodKey(active);
                         eatHand = p.getUsedItemHand();
                         lastCount = p.getItemInHand(eatHand).getCount();
                         eatTicks = 0;
@@ -113,6 +115,8 @@ public class KillEffectsMod implements ClientModInitializer {
         CmdsA.init();
         CmdsB.init();
         CmdsC.init();
+        CmdsD.init();
+        CmdsE.init();
     }
 
 }
