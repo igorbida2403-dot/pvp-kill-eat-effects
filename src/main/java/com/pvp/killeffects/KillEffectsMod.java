@@ -66,6 +66,7 @@ public class KillEffectsMod implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (mc.level == null || mc.player == null) return;
             Watchers.blockTick(mc);
+            Timeline.tick(mc);
             if (CONFIG.killEnabled) {
                 long now = System.currentTimeMillis();
                 Iterator<Map.Entry<Integer, Long>> it = TARGETS.entrySet().iterator();
@@ -113,5 +114,3 @@ public class KillEffectsMod implements ClientModInitializer {
         CmdsB.init();
         CmdsC.init();
     }
-
-}
