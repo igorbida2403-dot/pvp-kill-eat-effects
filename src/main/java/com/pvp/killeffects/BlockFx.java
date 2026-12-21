@@ -110,13 +110,20 @@ public class BlockFx {
 
     public static void fxBlock(Minecraft mc, ClientLevel lvl, double x, double y, double z, String mode) {
         boolean s = NewEffects.BLOCK_SOUND;
-        switch (mode) {
-            case "parry" -> parry(mc, lvl, x, y, z, s);
-            case "barrier" -> barrier(mc, lvl, x, y, z, s);
-            case "reflect" -> reflect(mc, lvl, x, y, z, s);
-            case "ironwall" -> ironwall(mc, lvl, x, y, z, s);
-            case "holy" -> holy(mc, lvl, x, y, z, s);
-            case "frostshield" -> frostshield(mc, lvl, x, y, z, s);
+        Timeline.begin();
+        try {
+            switch (mode) {
+                case "parry" -> parry(mc, lvl, x, y, z, s);
+                case "barrier" -> barrier(mc, lvl, x, y, z, s);
+                case "reflect" -> reflect(mc, lvl, x, y, z, s);
+                case "ironwall" -> ironwall(mc, lvl, x, y, z, s);
+                case "holy" -> holy(mc, lvl, x, y, z, s);
+                case "frostshield" -> frostshield(mc, lvl, x, y, z, s);
+                case "bonewall" -> HorrorFxB.bonewall(mc, lvl, x, y, z, s);
+                case "curseshield" -> HorrorFxB.curseshield(mc, lvl, x, y, z, s);
+            }
+        } finally {
+            Timeline.end(lvl, NewEffects.DURATION);
         }
     }
 }
