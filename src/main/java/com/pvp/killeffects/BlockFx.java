@@ -121,6 +121,10 @@ public class BlockFx {
                 case "frostshield" -> frostshield(mc, lvl, x, y, z, s);
                 case "bonewall" -> HorrorFxB.bonewall(mc, lvl, x, y, z, s);
                 case "curseshield" -> HorrorFxB.curseshield(mc, lvl, x, y, z, s);
+                case "angelshield" -> FxBlockB.angelshield(mc, lvl, x, y, z, s);
+                case "holly" -> FxBlockB.holly(mc, lvl, x, y, z, s);
+                case "runeward" -> FxBlockC.runeward(mc, lvl, x, y, z, s);
+                case "mirrorshield" -> FxBlockC.mirrorshield(mc, lvl, x, y, z, s);
             }
         } finally {
             Timeline.end(lvl, NewEffects.DURATION);
