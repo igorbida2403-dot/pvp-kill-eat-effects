@@ -3,7 +3,7 @@ package com.pvp.killeffects;
 import java.util.List;
 
 public class Presets {
-    public static final List<String> NAMES = List.of("beauty", "pvp", "minimal", "epic", "dark", "winter", "fire", "chaos", "horror");
+    public static final List<String> NAMES = List.of("beauty", "pvp", "minimal", "epic", "dark", "winter", "fire", "chaos", "horror", "christmas", "scare", "heaven");
 
     private static void set(String kill, String eat, String pop, String hit, String block, double scale, double vol) {
         KillEffectsConfig c = Cfg.CONFIG;
@@ -28,6 +28,9 @@ public class Presets {
             case "fire" -> set("random:sun,volcano,meteor,explosion", "random:flame,lanterns,featherfire", "random:phoenix,inferno", "random:fireburst,embers,flare", "random:reflect,ironwall", 1.1, 1.0);
             case "chaos" -> set("random", "random", "random", "random", "random", 1.0, 1.0);
             case "horror" -> set("random:nightmare,possession,bloodmoon,bonehands,reaper,wither,soul", "random:vampire,infection,whispers", "random:demon,scream,haunting,soulabsorb,ghost,soulfire", "random:claws,bleed,rot,bite,shadow,bloodsplat", "random:bonewall,curseshield,ironwall", 1.0, 0.8);
+            case "christmas" -> set("random:christmas,santa,santasleigh,xmastree,moon", "random:gift,candycane,giftrain,snowfall,frost", "random:winter,northstar,snowguardian,frostnova,blizzard", "random:snowball,candywhip,frostbite", "random:holly,frostshield", 1.0, 1.0);
+            case "scare" -> set("random:abyssgrab,skyabduct,jumpscare,tentacles", "random:thousandeyes,shadowgrasp", "random:deathgrip,hellmaw", "random:monsterhand,demonfist,shadowtendril,skeletonpunch", "random:bonewall,curseshield", 1.2, 1.0);
+            case "heaven" -> set("random:ascend,angel_wings,crown,cosmicbeam,crystalrise", "random:halo,fairies,heartwave,auroraveil", "random:godsave,heavengate,valkyrie,angel,dome", "random:stardust,flare,comethit", "random:angelshield,holy,barrier", 1.0, 1.0);
             default -> { return false; }
         }
         setAll(true);
