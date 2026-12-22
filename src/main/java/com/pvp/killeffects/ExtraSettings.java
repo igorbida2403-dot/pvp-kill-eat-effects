@@ -50,24 +50,6 @@ public class ExtraSettings {
         public double volume = 1.0;
         public double dur = 0.6;
     }
-    public boolean nickEnabled = true;
-    public boolean mobEnabled = true;
-    public boolean foodEnabled = true;
-    public java.util.Map<String, String> nickModes = new java.util.HashMap<>();
-    public java.util.Map<String, String> mobModes = new java.util.HashMap<>();
-    public java.util.Map<String, String> foodModes = new java.util.HashMap<>();
-    public String ownPopMode = "";
-    public String enemyPopMode = "";
-    public java.util.Map<String, EventCfg> events = new java.util.HashMap<>();
-
-    public static class EventCfg {
-        public boolean enabled = true;
-        public boolean sound = true;
-        public String mode = "random";
-        public double scale = 1.0;
-        public double volume = 1.0;
-        public double dur = 0.6;
-    }
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
