@@ -28,6 +28,9 @@ public class EventWatch {
         LocalPlayer p = mc.player;
         if (lvl == null || p == null) return;
         tick++;
+        Streak.tick(mc);
+        AuraWatch.tick(mc);
+        ServerWatch.tick(mc);
 
         boolean g = p.onGround();
         if (wasGround && !g && p.getDeltaMovement().y > 0.2) Events.trigger("jump", p.getX(), p.getY() + 0.1, p.getZ());
