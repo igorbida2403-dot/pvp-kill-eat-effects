@@ -6,15 +6,19 @@ import java.util.List;
 import java.util.Map;
 
 public class Events {
-    public static final List<String> NAMES = List.of("pearl", "pearlland", "hurt", "shieldbreak", "elytra", "jump");
+    public static final List<String> NAMES = List.of("pearl", "pearlland", "hurt", "shieldbreak", "elytra", "jump", "playerdeath", "playerjoin", "bossdeath");
     public static final String UNKNOWN = "§cUnknown event. Available: §f" + String.join(", ", NAMES);
-    private static final Map<String, Double> DEF_DUR = Map.of("pearl", 0.0, "pearlland", 0.8, "hurt", 0.5, "shieldbreak", 0.6, "elytra", 0.0, "jump", 0.4);
+    private static final Map<String, Double> DEF_DUR = Map.of("pearl", 0.0, "pearlland", 0.8, "hurt", 0.5, "shieldbreak", 0.6, "elytra", 0.0, "jump", 0.4, "playerdeath", 1.5, "playerjoin", 1.5, "bossdeath", 2.5);
     public static final List<String> PEARL = List.of("random", "voidtrail", "startrail", "glitchtrail", "ghosttrail", "rainbowtrail");
     public static final List<String> PEARLLAND = List.of("random", "voidburst", "implosion", "ripplering", "starburst", "glitchpop");
     public static final List<String> HURT = List.of("random", "bloodsplash", "glassburst", "screamring", "heartcrack", "zapring");
     public static final List<String> SHIELDBREAK = List.of("random", "woodshatter", "ironsplinter", "cursebreak", "boomshield");
     public static final List<String> ELYTRA = List.of("random", "windtrail", "firetrail", "sparkstream", "soultrail", "rainbowwing");
     public static final List<String> JUMP = List.of("random", "dustring", "shockjump", "flamejump", "windring", "starjump");
+
+    public static final List<String> PLAYERDEATH = List.of("random", "ashes", "tombstone", "soulrise", "feathers", "bellcall");
+    public static final List<String> PLAYERJOIN = List.of("random", "lightbeam", "fireworkpop", "portalarrive", "starlanding", "welcomewave");
+    public static final List<String> BOSSDEATH = List.of("random", "bossblast", "dragonsoul", "victorybeam", "bossashes");
 
     public static List<String> list(String ev) {
         return switch (ev) {
@@ -24,6 +28,9 @@ public class Events {
             case "shieldbreak" -> SHIELDBREAK;
             case "elytra" -> ELYTRA;
             case "jump" -> JUMP;
+            case "playerdeath" -> PLAYERDEATH;
+            case "playerjoin" -> PLAYERJOIN;
+            case "bossdeath" -> BOSSDEATH;
             default -> List.of("random");
         };
     }
@@ -115,6 +122,20 @@ public class Events {
             case "flamejump" -> EvFxB.flamejump(mc, lvl, x, y, z, s);
             case "windring" -> EvFxB.windring(mc, lvl, x, y, z, s);
             case "starjump" -> EvFxB.starjump(mc, lvl, x, y, z, s);
+            case "ashes" -> SrvFx.ashes(mc, lvl, x, y, z, s);
+            case "tombstone" -> SrvFx.tombstone(mc, lvl, x, y, z, s);
+            case "soulrise" -> SrvFx.soulrise(mc, lvl, x, y, z, s);
+            case "feathers" -> SrvFx.feathers(mc, lvl, x, y, z, s);
+            case "bellcall" -> SrvFx.bellcall(mc, lvl, x, y, z, s);
+            case "lightbeam" -> SrvFx.lightbeam(mc, lvl, x, y, z, s);
+            case "fireworkpop" -> SrvFx.fireworkpop(mc, lvl, x, y, z, s);
+            case "portalarrive" -> SrvFx.portalarrive(mc, lvl, x, y, z, s);
+            case "starlanding" -> SrvFx.starlanding(mc, lvl, x, y, z, s);
+            case "welcomewave" -> SrvFx.welcomewave(mc, lvl, x, y, z, s);
+            case "bossblast" -> SrvFx.bossblast(mc, lvl, x, y, z, s);
+            case "dragonsoul" -> SrvFx.dragonsoul(mc, lvl, x, y, z, s);
+            case "victorybeam" -> SrvFx.victorybeam(mc, lvl, x, y, z, s);
+            case "bossashes" -> SrvFx.bossashes(mc, lvl, x, y, z, s);
         }
     }
 }
