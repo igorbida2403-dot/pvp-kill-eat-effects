@@ -40,6 +40,18 @@ public class ExtraSettings {
     public java.util.Map<String, String> foodModes = new java.util.HashMap<>();
     public String ownPopMode = "";
     public String enemyPopMode = "";
+    public boolean streakEnabled = true;
+    public boolean streakText = true;
+    public double streakGapSec = 12.0;
+    public java.util.Map<String, String> streakModes = Streak.defaults();
+    public boolean auraEnabled = false;
+    public boolean auraOthers = false;
+    public boolean auraOwn = true;
+    public String auraMode = "random";
+    public String auraWhen = "always";
+    public double auraHp = 8.0;
+    public double auraScale = 1.0;
+    public int auraInterval = 3;
     public java.util.Map<String, EventCfg> events = new java.util.HashMap<>();
 
     public static class EventCfg {
