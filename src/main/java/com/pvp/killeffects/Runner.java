@@ -46,7 +46,9 @@ public class Runner {
     public static void applyHit() { NewEffects.SCALE = EXTRA.hitScale; NewEffects.VOLUME = (float) EXTRA.hitVolume; NewEffects.HIT_SOUND = EXTRA.hitSound; NewEffects.DURATION = (int) Math.round(EXTRA.hitDur * 20); }
 
     public static void onKill(Minecraft mc, ClientLevel lvl, LivingEntity t) {
+        Streak.register(mc);
         applyKill();
+        if (Streak.isMilestone()) NewEffects.SCALE *= 1.25;
         String cfg = Resolve.killMode(t);
         for (String m : modes(cfg, KILL_MODES)) MoreDispatch.kill(mc, lvl, t.getX(), t.getY(), t.getZ(), m);
     }
