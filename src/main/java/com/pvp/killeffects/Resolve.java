@@ -35,6 +35,8 @@ public class Resolve {
 
     public static String killMode(LivingEntity t) {
         String weapon = Cfg.WEAPONS.remove(t.getId());
+        String sm = Streak.milestoneMode();
+        if (sm != null) return sm;
         if (t instanceof Player pl && EXTRA.nickEnabled) {
             String n = EXTRA.nickModes.get(pl.getName().getString().toLowerCase());
             if (n != null) return n;
