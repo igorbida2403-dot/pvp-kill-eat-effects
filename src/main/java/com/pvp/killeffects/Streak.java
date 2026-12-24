@@ -58,10 +58,14 @@ public class Streak {
         last = now;
         milestone = modeFor(count) != null;
         if (count >= 2) {
-            if (e.streakText && mc.player != null) mc.player.displayClientMessage(Component.literal(label(count)), true);
+            if (e.streakText && mc.player != null) say(mc, Component.literal(label(count)));
             NewEffects.VOLUME = (float) e.killVolume;
             NewEffects.play(mc, SoundEvents.EXPERIENCE_ORB_PICKUP, Math.min(2.0f, 0.7f + count * 0.1f), 1.0f);
         }
+    }
+
+    private static void say(Minecraft mc, Component msg) {
+        mc.gui.setOverlayMessage(msg, true);
     }
 
     public static boolean isMilestone() {
@@ -83,7 +87,7 @@ public class Streak {
     public static void test(int n) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
-        if (Cfg.EXTRA.streakText) mc.player.displayClientMessage(Component.literal(label(n)), true);
+        if (Cfg.EXTRA.streakText) say(mc, Component.literal(label(n)));
         String m = modeFor(n);
         String one = m == null ? "random" : Modes.modes(m, Modes.KILL_MODES).get(0);
         Runner.previewKill(one);
